@@ -1,0 +1,9 @@
+a-very-long-repository-key-that-exceeds-sixty-four-characters-in-total-length-x
+ahead-on-target
+big-tb-local
+docker-prod-local
+generic-only-source
+libs-release-local
+npm-local
+plain-number
+tiny-local

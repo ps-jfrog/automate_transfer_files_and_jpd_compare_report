@@ -1,0 +1,16 @@
+Repo Key                                                         Source repoType Source packageType Source filesCount Target filesCount Used Space (Source)  Used Space (Target)  SpaceInBytes Difference   Remaining Transfer %
+============================================================================================================================================================================================================================
+libs-release-local                                               LOCAL                     Maven           1198            799             4999999999850        4999999999989        -139                      -0.00               
+docker-prod-local                                                LOCAL                     Docker          498             499             314572650            314572790            -140                      -0.00               
+npm-local                                                        LOCAL                     Npm             38              39              2410                 2550                 -140                      -5.81               
+zero-local                                                       LOCAL                     Generic         -2              -1              -150                 -10                  -140                      93.33               
+ahead-on-target                                                  LOCAL                     PyPI            1               8               104857450            262143990            -157286540                -150.00             
+
+Repos with space difference > 0 (0 repos):
+
+
+Repos with both space and file count differences > 0 (0 repos):
+
+
+Repos with space difference < 0 (5 repos):
+ahead-on-target;docker-prod-local;libs-release-local;npm-local;zero-local

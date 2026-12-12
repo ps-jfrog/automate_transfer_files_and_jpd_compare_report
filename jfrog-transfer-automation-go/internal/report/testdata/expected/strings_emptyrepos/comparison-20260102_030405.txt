@@ -1,0 +1,14 @@
+JFrog Transfer Comparison Report
+
+Error during detailed comparison: Repo list is empty after filtering
+
+Falling back to basic comparison:
+
+Source repo count: 9
+Target repo count: 9
+
+Missing in target:
+generic-only-source
+
+Missing in source:
+only-on-target

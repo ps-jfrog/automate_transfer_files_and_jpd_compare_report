@@ -1,0 +1,65 @@
+{
+  "source_repo_count": 9,
+  "target_repo_count": 9,
+  "missing_in_target": [
+    "generic-only-source"
+  ],
+  "missing_in_source": [
+    "only-on-target"
+  ],
+  "source_storage": {
+    "binariesSummary": {
+      "binariesCount": "1,234",
+      "binariesSize": "3.2 GB",
+      "artifactsSize": "5 GB",
+      "optimization": "64%",
+      "itemsCount": "9,999",
+      "artifactsCount": "8,000"
+    },
+    "fileStoreSummary": {
+      "storageType": "file-system",
+      "storageDirectory": "/var/opt/jfrog/artifactory/data/filestore",
+      "usedSpace": "50.5 GB \u2013 caf\u00e9 \ud83d\udc38",
+      "totalSpace": "100 GB",
+      "freeSpace": "49.5 GB"
+    },
+    "repositoriesSummaryList": [
+      {
+        "repoKey": "TOTAL",
+        "repoType": "NA",
+        "usedSpace": "9 GB"
+      }
+    ],
+    "ratio": 0.5
+  },
+  "target_storage": {
+    "binariesSummary": {
+      "binariesCount": "1,234",
+      "binariesSize": "3.2 GB",
+      "artifactsSize": "5 GB",
+      "optimization": "64%",
+      "itemsCount": "9,999",
+      "artifactsCount": "8,000"
+    },
+    "fileStoreSummary": {
+      "storageType": "file-system",
+      "storageDirectory": "/var/opt/jfrog/artifactory/data/filestore",
+      "usedSpace": "50.5 GB \u2013 caf\u00e9 \ud83d\udc38",
+      "totalSpace": "100 GB",
+      "freeSpace": "49.5 GB"
+    },
+    "repositoriesSummaryList": [
+      {
+        "repoKey": "TOTAL",
+        "repoType": "NA",
+        "usedSpace": "9 GB"
+      }
+    ],
+    "ratio": 0.5
+  },
+  "detailed_comparison": {
+    "total_repos_compared": 10,
+    "repos_with_space_diff": 3,
+    "repos_with_both_diff": 3
+  }
+}

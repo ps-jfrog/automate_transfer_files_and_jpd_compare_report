@@ -1,0 +1,45 @@
+name: Go CI
+
+on:
+  push:
+    paths:
+      - "jfrog-transfer-automation-go/**"
+      - ".github/workflows/go-ci.yml"
+  pull_request:
+    paths:
+      - "jfrog-transfer-automation-go/**"
+      - ".github/workflows/go-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: jfrog-transfer-automation-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: jfrog-transfer-automation-go/go.mod
+          cache-dependency-path: jfrog-transfer-automation-go/go.sum
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./... -race
+      - name: Build
+        run: go build ./cmd/jfrog-transfer-automation
+
+  scripts:
+    # Lint the release/installer shell scripts.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck jfrog-transfer-automation-go/scripts/*.sh
