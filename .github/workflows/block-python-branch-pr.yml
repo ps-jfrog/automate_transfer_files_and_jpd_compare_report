@@ -1,0 +1,30 @@
+name: Block PRs from the frozen Python branch
+
+# The Python implementation is frozen on the branch below (an exact copy of the main branch at
+# the time it was archived). It must never be merged into main. This check fails any pull request
+# whose head branch is that branch. Mark the job "block-frozen-branch-pr" as a REQUIRED status
+# check on main (see the ruleset steps in the repository docs / PR description).
+#
+# It deliberately has no branch or path filters: a required check that does not run on some PRs
+# would stay "pending" forever and block them.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  block-frozen-branch-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if the head branch is the frozen Python branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          FROZEN_BRANCH: jfrog-transfer-automation/python
+        run: |
+          if [ "$HEAD_REF" = "$FROZEN_BRANCH" ]; then
+            echo "::error::The branch '$FROZEN_BRANCH' holds the archived Python implementation and must not be merged into main. Close this pull request."
+            exit 1
+          fi
+          echo "Head branch '$HEAD_REF' is allowed."
