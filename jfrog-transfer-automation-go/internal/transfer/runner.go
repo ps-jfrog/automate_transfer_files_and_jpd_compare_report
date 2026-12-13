@@ -298,6 +298,7 @@ func (r *Runner) syncCLIConfigToAllHomes(sourceHome string, repos []string) {
 				logx.Warnf("Could not copy %s to %s: %v", f, dest, err)
 			}
 		}
+		copyTrustedCerts(dest)
 		synced++
 		logx.Debugf("Synced CLI config to %s", dest)
 	}
@@ -328,6 +329,53 @@ func copyFile(src, dst string) error {
 	return os.Chtimes(dst, st.ModTime(), st.ModTime())
 }
 
+// copyTrustedCerts copies the certificates the default JFrog CLI home trusts
+// (<home>/security/certs, e.g. a private CA or a self-signed lab certificate)
+// into an isolated CLI home, so `jf` there can reach the same servers. Existing
+// files are never overwritten. Deviation from the Python tool, which left
+// isolated homes without these certificates. Failures are logged, not fatal.
+func copyTrustedCerts(cliHome string) {
+	base := os.Getenv("JFROG_CLI_HOME_DIR")
+	if base == "" {
+		h, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		base = filepath.Join(h, ".jfrog")
+	}
+	srcDir := filepath.Join(base, "security", "certs")
+	dstDir := filepath.Join(cliHome, "security", "certs")
+	if filepath.Clean(srcDir) == filepath.Clean(dstDir) {
+		return
+	}
+	entries, err := os.ReadDir(srcDir)
+	if err != nil {
+		return
+	}
+	if err := os.MkdirAll(dstDir, 0o700); err != nil {
+		logx.Warnf("Could not create %s: %v", dstDir, err)
+		return
+	}
+	copied := 0
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		dst := filepath.Join(dstDir, e.Name())
+		if _, err := os.Stat(dst); err == nil {
+			continue
+		}
+		if err := copyFile(filepath.Join(srcDir, e.Name()), dst); err != nil {
+			logx.Warnf("Could not copy certificate %s: %v", e.Name(), err)
+			continue
+		}
+		copied++
+	}
+	if copied > 0 {
+		logx.Infof("Copied %d trusted certificate(s) into CLI home %s", copied, cliHome)
+	}
+}
+
 // isServerConfigured checks a server ID has a complete entry (URL + token):
 // `jf c show` can exit 0 for a corrupt/empty entry.
 func (r *Runner) isServerConfigured(serverID string, env map[string]string) (bool, error) {
@@ -354,6 +402,7 @@ func (r *Runner) serverIDs() []string {
 // bootstrapCLIHome imports the source/target server configs into an isolated
 // CLI home (from the default home via `jf c export`/`jf c import`).
 func (r *Runner) bootstrapCLIHome(cliHome string) error {
+	copyTrustedCerts(cliHome)
 	env := makeEnv(cliHome, nil)
 	need := false
 	for _, id := range r.serverIDs() {

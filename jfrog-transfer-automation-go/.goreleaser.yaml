@@ -1,29 +1,33 @@
-# GoReleaser v2 configuration for jfrog-transfer-automation.
+# GoReleaser config for jfrog-transfer-automation (same shape as jfps / jfrog-ps-cli).
 #
-# NOTE: scripts/build-release.sh is the dependency-free, offline-verifiable equivalent of this
-# file (same targets, flags, archive names and contents; it also lays out the Artifactory tree).
-# The GitHub release workflow uses the script; this file is kept so GoReleaser can be adopted
-# without redefining the release shape. Keep both in sync. Not run/validated in the authoring
-# environment (no network): run `goreleaser check` before first use.
-#
-# Because go.mod lives in a sub-folder, run goreleaser from the repo root or via `dir:` below,
-# and tag with plain vX.Y.Z. Archive names use {{ .Tag }} (keeps the "v" prefix) to match the script.
+# Run from THIS directory (the Go module root), which is inside a larger repo:
+#   goreleaser release --snapshot --clean     # local, untagged build -> dist/
+# Tagged releases are produced by .github/workflows/go-release.yml on a `v*` tag push.
 version: 2
 
 project_name: jfrog-transfer-automation
 
 builds:
   - id: jfrog-transfer-automation
-    dir: jfrog-transfer-automation-go
     main: ./cmd/jfrog-transfer-automation
-    binary: jfrog-transfer-automation
+    # binary inside the archive: jfrog-transfer-automation-<os>-<x86_64|arm64>
+    binary: >-
+      {{ .ProjectName }}-
+      {{- .Os }}-
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    no_unique_dist_dir: true
     env:
       - CGO_ENABLED=0
-    goos: [linux, darwin, windows]
-    goarch: [amd64, arm64]
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
     flags:
       - -trimpath
-    mod_timestamp: "{{ .CommitTimestamp }}"
     ldflags:
       - -s -w
       - -X github.com/ps-jfrog/automate_transfer_files_and_jpd_compare_report/jfrog-transfer-automation-go/internal/version.Version={{ .Tag }}
@@ -32,47 +36,34 @@ builds:
 
 archives:
   - id: default
-    ids: [jfrog-transfer-automation]
-    formats: [tar.gz]
+    # jfrog-transfer-automation_<version>_<os>_<x86_64|arm64>.tar.gz  (.zip on Windows)
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    wrap_in_directory: false
     format_overrides:
       - goos: windows
         formats: [zip]
-    # jfrog-transfer-automation_<tag>_<os>_<arch>.tar.gz|zip
-    name_template: "{{ .ProjectName }}_{{ .Tag }}_{{ .Os }}_{{ .Arch }}"
-    wrap_in_directory: false
     files:
-      - src: jfrog-transfer-automation/config.sample.yaml
-        dst: config.sample.yaml
-        strip_parent: true
-      - src: jfrog-transfer-automation-go/README.md
-        dst: README.md
-        strip_parent: true
-      - src: LICENSE*
-        strip_parent: true
-      - src: jfrog-transfer-automation-go/examples/*
+      - src: README.md
+      - src: config.sample.yaml
+      - src: examples/*
         dst: examples
-        strip_parent: true
 
 checksum:
   name_template: checksums.txt
-  algorithm: sha256
-  extra_files:
-    - glob: jfrog-transfer-automation-go/scripts/install.sh
-    - glob: jfrog-transfer-automation-go/scripts/install.ps1
 
 release:
-  prerelease: auto        # tags with a hyphen (v1.0.0-rc.1) become GitHub pre-releases
-  extra_files:
-    - glob: jfrog-transfer-automation-go/scripts/install.sh
-    - glob: jfrog-transfer-automation-go/scripts/install.ps1
+  prerelease: auto      # tags like v1.0.0-rc.1 become GitHub pre-releases
 
 changelog:
   sort: asc
-  use: git
+  use: github
   filters:
     exclude:
       - "^docs:"
       - "^test:"
       - "^chore:"
-      - "Merge pull request"
-      - "Merge branch"
+      - Merge pull request
+      - Merge branch

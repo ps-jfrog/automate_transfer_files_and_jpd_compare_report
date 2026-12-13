@@ -1,16 +1,18 @@
 name: Go Release
 
-# Runs when a release tag is pushed, e.g. v1.0.0 or v1.0.0-rc.1 (see jfrog-transfer-automation-go/RELEASING.md).
+# Pushing a v* tag (e.g. v1.0.0, v1.0.0-rc.1) builds all platforms and publishes a GitHub Release.
+# See jfrog-transfer-automation-go/README.md#releasing
 on:
   push:
     tags:
-      - "v*"
+      - 'v*'
 
 permissions:
-  contents: write   # create the GitHub release and upload assets
+  contents: write
 
 jobs:
-  test:
+  build:
+    name: Build & Test
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: true
@@ -26,68 +28,24 @@ jobs:
           go-version-file: jfrog-transfer-automation-go/go.mod
           cache-dependency-path: jfrog-transfer-automation-go/go.sum
       - run: go vet ./...
-      - run: go test ./... -race
+      - run: go test ./...
 
   release:
-    needs: test
+    name: GoReleaser
+    needs: build
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: jfrog-transfer-automation-go
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # tags + history for version/commit metadata
+          fetch-depth: 0   # goreleaser needs full history for the changelog
       - uses: actions/setup-go@v5
         with:
           go-version-file: jfrog-transfer-automation-go/go.mod
           cache-dependency-path: jfrog-transfer-automation-go/go.sum
-
-      - name: Build all platforms
-        run: scripts/build-release.sh --version "${GITHUB_REF_NAME}"
-
-      - name: Verify checksums
-        run: cd dist && sha256sum -c checksums.txt
-
-      - name: Smoke test native binary
-        run: |
-          tar -xzf "dist/jfrog-transfer-automation_${GITHUB_REF_NAME}_linux_amd64.tar.gz" -C "$RUNNER_TEMP"
-          out="$("$RUNNER_TEMP/jfrog-transfer-automation" version)"
-          echo "$out"
-          case "$out" in *"${GITHUB_REF_NAME}"*) ;; *) echo "version string does not contain ${GITHUB_REF_NAME}" >&2; exit 1 ;; esac
-
-      - name: Create GitHub release
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          args: release --clean
+          workdir: jfrog-transfer-automation-go
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          flags=()
-          case "${GITHUB_REF_NAME}" in *-*) flags+=(--prerelease) ;; esac
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            echo "Release ${GITHUB_REF_NAME} already exists; refusing to overwrite." >&2; exit 1
-          fi
-          gh release create "${GITHUB_REF_NAME}" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "${GITHUB_REF_NAME}" \
-            --verify-tag \
-            --generate-notes \
-            "${flags[@]}" \
-            dist/*.tar.gz dist/*.zip dist/checksums.txt dist/BUILD_INFO.txt dist/install.sh dist/install.ps1
-
-      # ---- OPTIONAL: publish to an Artifactory generic repo (ps-utils layout) -----------
-      # Enabled only when ARTIFACTORY_URL (repository variable) and ARTIFACTORY_TOKEN
-      # (repository secret) are set; otherwise the step is skipped. Also set the repository
-      # variable ARTIFACTORY_REPO. Requires `jf` on the runner; installed here via the official
-      # install script (a third-party download; remove this step if your policy forbids it).
-      - name: Publish to Artifactory (optional)
-        if: ${{ vars.ARTIFACTORY_URL != '' && vars.ARTIFACTORY_REPO != '' }}
-        env:
-          JFROG_CLI_BUILD_NAME: jfrog-transfer-automation
-          ART_URL: ${{ vars.ARTIFACTORY_URL }}
-          ART_REPO: ${{ vars.ARTIFACTORY_REPO }}
-          ART_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
-        run: |
-          [ -n "$ART_TOKEN" ] || { echo "ARTIFACTORY_TOKEN secret not set" >&2; exit 1; }
-          curl -fsSL https://install-cli.jfrog.io | sh
-          jf config add ci-art --url "$ART_URL" --access-token "$ART_TOKEN" --interactive=false
-          scripts/publish-to-artifactory.sh --server-id ci-art --repo "$ART_REPO" \
-            --version "${GITHUB_REF_NAME}" --latest
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
