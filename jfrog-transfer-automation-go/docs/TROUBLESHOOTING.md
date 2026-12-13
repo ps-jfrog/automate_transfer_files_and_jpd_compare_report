@@ -185,7 +185,7 @@ The same message can also appear if a transfer started by hand (or by another to
 
 ### Transfer appears stuck
 
-**Problem**: A transfer does not progress. Stuck detection (`transfer.stuck_timeout_seconds`, default 600) applies to **both** `transfer.mode` values. Progress is measured by the modification time of the raw CLI output log; when it has not changed for `stuck_timeout_seconds`, the tool kills and restarts the transfer, up to 3 attempts.
+**Problem**: A transfer does not progress. Stuck detection (`transfer.stuck_timeout_seconds`, default 600) applies to **both** `transfer.mode` values. Progress is measured by the modification time of the raw CLI output log; when it has not changed for `stuck_timeout_seconds`, the tool kills and restarts the transfer, up to `transfer.max_restarts` times (default 3; `0` disables automatic restarts).
 
 | | `per_repo` | `single_command` |
 |---|---|---|
@@ -194,7 +194,7 @@ The same message can also appear if a transfer started by hand (or by another to
 | Detection accuracy | Each repo is isolated | Still accurate: repos in `--include-repos` are transferred one at a time, in list order, so a hang in the active repo goes stale with nothing else running to mask it |
 | Diagnosing which repo hung | The repo name is in the file name | `logs/<repo>.log` is also written per repo (split out of the combined stream using the CLI's own per-repo phase markers); cross-check `logs/transfer.log` if a per-repo file looks incomplete |
 
-Log lines to look for: `Transfer for <repo> appears stuck, restarting (attempt N/3)` (`per_repo`), `Transfer appears stuck (no log activity for over Ns), restarting (attempt N/3)` (`single_command`), and finally `... stuck, max restarts reached`, after which the run is marked `"partial"`.
+Log lines to look for: `Transfer for <repo> appears stuck, restarting (attempt N/<max_restarts>)` (`per_repo`), `Transfer appears stuck (no log activity for over Ns), restarting (attempt N/<max_restarts>)` (`single_command`), and finally `... stuck, max restarts reached` (or `automatic restarts are disabled (transfer.max_restarts: 0)` when it is 0), after which the run is marked `"partial"`.
 
 If you want a restart scoped to one repo instead of the whole list, switch to `per_repo` with `per_repo_isolated` (see [MODES.md](MODES.md)).
 

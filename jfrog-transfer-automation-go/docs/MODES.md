@@ -37,7 +37,7 @@ All repos share one process, so the raw output is a single stream. It is always 
 
 ### Stuck detection and restarts
 
-Stuck detection looks only at `logs/transfer.log`. Because repos are processed one at a time, a hang in the active repo always makes that file go stale. On a stall the whole transfer is killed and **re-invoked with the entire repo list from the top** (state is kept by JFrog CLI, so finished work is not repeated). There are at most **3** restart attempts; after that the run is marked `partial`. Use `per_repo` mode if you need a restart scoped to one repo.
+Stuck detection looks only at `logs/transfer.log`. Because repos are processed one at a time, a hang in the active repo always makes that file go stale. On a stall the whole transfer is killed and **re-invoked with the entire repo list from the top** (state is kept by JFrog CLI, so finished work is not repeated). There are at most `transfer.max_restarts` restart attempts (default **3**; **0** disables restarts, so a stall fails the run straight away); after that the run is marked `partial`. Use `per_repo` mode if you need a restart scoped to one repo.
 
 ### Tuning
 
@@ -118,8 +118,8 @@ Starts at 256 per repo (4 x 256). When 2 repos finish, the remaining 2 are boost
 
 ### Stuck detection and 401 retry
 
-- **Stuck:** a repo whose `logs/<repo>.log` has not been modified for `stuck_timeout_seconds` is killed and restarted, up to **3** attempts. After that it is marked failed and the batch continues without it.
-- **401 retry:** if a repo's process exits non-zero and its log shows a 401 on the access token (a stale token in an isolated home), the first home's configuration is re-synced to that repo's home and the repo is restarted, sharing the same 3-attempt budget.
+- **Stuck:** a repo whose `logs/<repo>.log` has not been modified for `stuck_timeout_seconds` is killed and restarted, up to `transfer.max_restarts` attempts (default **3**; **0** disables). After that it is marked failed and the batch continues without it.
+- **401 retry:** if a repo's process exits non-zero and its log shows a 401 on the access token (a stale token in an isolated home), the first home's configuration is re-synced to that repo's home and the repo is restarted, sharing the same `transfer.max_restarts` budget (with `0`, a 401 failure is not retried).
 - A repo that fails for any other reason is recorded as failed; the run ends `partial` if any repo failed.
 
 ---

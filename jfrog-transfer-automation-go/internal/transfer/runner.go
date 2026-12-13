@@ -31,8 +31,6 @@ import (
 // lines belong to (the CLI processes --include-repos one repo at a time).
 var repoLogMarkerRE = regexp.MustCompile(`(?:for repo|repository) '([^']+)'`)
 
-const maxRestarts = 3
-
 // Result is the outcome of one transfer run.
 type Result struct {
 	Status    string // completed | partial | stopped | prechecks_failed | dry_run
@@ -825,6 +823,7 @@ func (r *Runner) runPerRepo(repos []string, runDir string, endTime float64, dryR
 
 	var completed, failed []string
 	procs := map[string]*perRepoProc{}
+	maxRestarts := r.cfg.Transfer.MaxRestarts
 	restartCounts := map[string]int{}
 	for _, repo := range repos {
 		restartCounts[repo] = 0
@@ -961,7 +960,11 @@ func (r *Runner) runPerRepo(repos []string, runDir string, endTime float64, dryR
 							still = append(still, repo)
 						}
 					} else {
-						logx.Errorf("Transfer for %s stuck, max restarts reached", repo)
+						if maxRestarts == 0 {
+							logx.Errorf("Transfer for %s appears stuck; automatic restarts are disabled (transfer.max_restarts: 0)", repo)
+						} else {
+							logx.Errorf("Transfer for %s stuck, max restarts reached", repo)
+						}
 						r.cleanupRepo(repo, procs)
 						failed = append(failed, repo)
 					}
@@ -1073,6 +1076,7 @@ func (r *Runner) RunAndMonitor(runDir string, endTime float64, dryRun bool, stop
 	}
 
 	poll := time.Duration(r.cfg.Transfer.PollIntervalSeconds) * time.Second
+	maxRestarts := r.cfg.Transfer.MaxRestarts
 	restartCount := 0
 	status := "completed"
 	message := "Transfer completed"
@@ -1121,10 +1125,16 @@ loop:
 				}
 				continue
 			}
-			logx.Errorf("Transfer stuck, max restarts (%d) reached", maxRestarts)
 			sp.killAndJoin()
 			status = "partial"
-			message = fmt.Sprintf("Transfer stuck after %d restart attempts. Check the log at %s for details.", maxRestarts, sp.logFile)
+			if maxRestarts == 0 {
+				logx.Errorf("Transfer appears stuck (no log activity for over %ds); automatic restarts are disabled (transfer.max_restarts: 0)",
+					r.cfg.Transfer.StuckTimeoutSeconds)
+				message = fmt.Sprintf("Transfer stuck (automatic restarts disabled). Check the log at %s for details.", sp.logFile)
+			} else {
+				logx.Errorf("Transfer stuck, max restarts (%d) reached", maxRestarts)
+				message = fmt.Sprintf("Transfer stuck after %d restart attempts. Check the log at %s for details.", maxRestarts, sp.logFile)
+			}
 			break loop
 		}
 		r.sleep(poll)

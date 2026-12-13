@@ -147,16 +147,22 @@ transfer:
 
   # Seconds without progress before treating a transfer as stuck and restarting it.
   # Progress is measured by the modification time of the raw CLI output log:
-  #   per_repo mode        — restarts the individual stuck repo (logs/<repo>.log), up to 3 attempts.
+  #   per_repo mode        — restarts the individual stuck repo (logs/<repo>.log), up to max_restarts times.
   #   single_command mode  — restarts the whole combined transfer (logs/transfer.log) by
   #                          re-invoking --include-repos with ALL repos from the top of the
-  #                          list, up to 3 attempts. Repos are transferred sequentially, so
+  #                          list, up to max_restarts times. Repos are transferred sequentially, so
   #                          detection is still accurate. single_command mode also writes
   #                          logs/<repo>.log per repo (demultiplexed from the combined
   #                          stream), so both modes give you a per-repo log to diagnose which
   #                          repo hung — but only per_repo mode restarts just that one repo;
   #                          single_command always re-runs the whole --include-repos list.
   stuck_timeout_seconds: 600
+
+  # How many times a stuck transfer is automatically restarted (and, in per_repo mode, how
+  # many times a repo is retried after a 401 token error) before it is given up on and the
+  # run is marked "partial". Minimum 0; 0 disables automatic restarts and retries, so a
+  # stuck or 401-failed transfer fails immediately. Negative values fall back to 3.
+  max_restarts: 3
 
   # Seconds between polling transfer status while monitoring a run.
   poll_interval_seconds: 60

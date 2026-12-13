@@ -43,6 +43,10 @@ func Load(path string) (*AppConfig, error) {
 
 	cfg.Warnings = append(cfg.Warnings, unknownKeyWarnings(raw)...)
 	cfg.Warnings = append(cfg.Warnings, validateLogging(&cfg.Logging)...)
+	if cfg.Transfer.MaxRestarts < 0 {
+		cfg.Warnings = append(cfg.Warnings, fmt.Sprintf("transfer.max_restarts must not be negative (got %d); using 3", cfg.Transfer.MaxRestarts))
+		cfg.Transfer.MaxRestarts = 3
+	}
 
 	configDir := filepath.Dir(configPath)
 

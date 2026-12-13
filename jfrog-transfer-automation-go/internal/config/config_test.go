@@ -197,3 +197,28 @@ func TestLoggingInvalidValuesFallBackWithWarning(t *testing.T) {
 		t.Fatalf("warnings: %v", cfg.Warnings)
 	}
 }
+
+func TestMaxRestartsDefaultZeroAndNegative(t *testing.T) {
+	dir := t.TempDir()
+	cfg, err := Load(filepath.Join(dir, "missing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Transfer.MaxRestarts != 3 {
+		t.Fatalf("default: %d", cfg.Transfer.MaxRestarts)
+	}
+	cfg, err = Load(write(t, dir, "z.yaml", "transfer:\n  max_restarts: 0\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Transfer.MaxRestarts != 0 || len(cfg.Warnings) != 0 {
+		t.Fatalf("0 must be accepted silently: %d %v", cfg.Transfer.MaxRestarts, cfg.Warnings)
+	}
+	cfg, err = Load(write(t, dir, "n.yaml", "transfer:\n  max_restarts: -1\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Transfer.MaxRestarts != 3 || len(cfg.Warnings) != 1 {
+		t.Fatalf("negative must fall back to 3 with a warning: %d %v", cfg.Transfer.MaxRestarts, cfg.Warnings)
+	}
+}

@@ -397,3 +397,54 @@ func TestRepoMarkerRegex(t *testing.T) {
 		}
 	}
 }
+
+func TestSingleCommandStuckRestartLimitConfigurable(t *testing.T) {
+	r, _, runDir, _ := newTestRunner(t, func(c *config.AppConfig) {
+		c.Transfer.StuckTimeoutSeconds = 2
+		c.Transfer.MaxRestarts = 1
+	})
+	t.Setenv("FAKE_TRANSFER", "hang")
+	os.MkdirAll(runDir, 0o755)
+	res, err := r.RunAndMonitor(runDir, 0, false, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Status != "partial" || !strings.Contains(res.Message, "stuck after 1 restart attempts") {
+		t.Fatalf("%+v", res)
+	}
+}
+
+func TestSingleCommandMaxRestartsZeroDisablesRestarts(t *testing.T) {
+	r, _, runDir, logPath := newTestRunner(t, func(c *config.AppConfig) {
+		c.Transfer.StuckTimeoutSeconds = 2
+		c.Transfer.MaxRestarts = 0
+	})
+	t.Setenv("FAKE_TRANSFER", "hang")
+	os.MkdirAll(runDir, 0o755)
+	res, err := r.RunAndMonitor(runDir, 0, false, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Status != "partial" || !strings.Contains(res.Message, "automatic restarts disabled") {
+		t.Fatalf("%+v", res)
+	}
+	if n := strings.Count(readFile(t, logPath), "TRANSFER"); n != 1 {
+		t.Fatalf("expected exactly 1 launch, got %d", n)
+	}
+}
+
+func TestPerRepoAuth401NotRetriedWhenMaxRestartsZero(t *testing.T) {
+	r, _, runDir, logPath := newTestRunner(t, func(c *config.AppConfig) {
+		perRepoCfg(c)
+		c.Transfer.MaxRestarts = 0
+	})
+	t.Setenv("FAKE_TRANSFER", "auth401_once")
+	os.MkdirAll(runDir, 0o755)
+	res, _ := r.RunAndMonitor(runDir, 0, false, nil)
+	if res.Status == "completed" {
+		t.Fatalf("401 must not be retried with max_restarts 0: %+v", res)
+	}
+	if n := strings.Count(readFile(t, logPath), "TRANSFER"); n != 3 { // one attempt per repo (perRepoCfg has 3), no retries
+		t.Fatalf("expected 3 launches, got %d", n)
+	}
+}
