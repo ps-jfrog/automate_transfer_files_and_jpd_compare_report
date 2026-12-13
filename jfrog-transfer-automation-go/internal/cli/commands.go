@@ -741,6 +741,7 @@ func Run(args []string) int {
 		return 1
 	}
 	config.ApplyEnvOverrides(cfg)
+	logx.SetRotation(int64(cfg.Logging.MaxSizeMB)*1024*1024, cfg.Logging.BackupCount)
 	for _, w := range cfg.Warnings {
 		fmt.Fprintf(os.Stderr, "Warning: %s\n", w)
 	}

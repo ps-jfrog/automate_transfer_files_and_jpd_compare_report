@@ -228,3 +228,14 @@ notify:
     url: ""
     # Optional HTTP headers as key/value map (e.g. Authorization) for the webhook POST.
     headers: {}
+
+# -----------------------------------------------------------------------------
+# logging — size-based rotation of the tool log (<output_dir>/<timestamp>/run.log)
+# -----------------------------------------------------------------------------
+logging:
+  # Rotate run.log when it would grow beyond this many megabytes (minimum 1).
+  max_size_mb: 10
+  # Rotated copies to keep: run.log.1 (newest) .. run.log.N (oldest). 0 keeps no history.
+  # When the limit is exceeded the oldest copy is deleted, so up to (backup_count + 1) x max_size_mb
+  # of log is kept per log file.
+  backup_count: 5

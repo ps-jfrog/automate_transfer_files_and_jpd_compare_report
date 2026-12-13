@@ -42,6 +42,7 @@ func Load(path string) (*AppConfig, error) {
 	}
 
 	cfg.Warnings = append(cfg.Warnings, unknownKeyWarnings(raw)...)
+	cfg.Warnings = append(cfg.Warnings, validateLogging(&cfg.Logging)...)
 
 	configDir := filepath.Dir(configPath)
 
@@ -141,6 +142,21 @@ func resolve(p string) (string, error) {
 // ExpandUser is exported for other packages that accept ~ paths.
 func ExpandUser(p string) string { return expandUser(p) }
 
+// validateLogging replaces out-of-range logging values with the defaults and
+// reports each correction as a warning.
+func validateLogging(l *LoggingConfig) []string {
+	var out []string
+	if l.MaxSizeMB < 1 {
+		out = append(out, fmt.Sprintf("logging.max_size_mb must be at least 1 (got %d); using 10", l.MaxSizeMB))
+		l.MaxSizeMB = 10
+	}
+	if l.BackupCount < 0 {
+		out = append(out, fmt.Sprintf("logging.backup_count must not be negative (got %d); using 5", l.BackupCount))
+		l.BackupCount = 5
+	}
+	return out
+}
+
 // unknownKeyWarnings reports keys the loader does not recognise. Unknown keys
 // only produce a warning and never fail the load.
 func unknownKeyWarnings(raw map[string]any) []string {
@@ -157,6 +173,7 @@ func unknownKeyWarnings(raw map[string]any) []string {
 		"transfer": reflect.TypeOf(TransferConfig{}),
 		"report":   reflect.TypeOf(ReportConfig{}),
 		"notify":   reflect.TypeOf(NotifyConfig{}),
+		"logging":  reflect.TypeOf(LoggingConfig{}),
 	}
 	for name, typ := range sections {
 		m, ok := raw[name].(map[string]any)

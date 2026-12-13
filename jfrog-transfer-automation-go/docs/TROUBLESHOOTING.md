@@ -10,7 +10,7 @@ In this guide `runs/` stands for your `report.output_dir` (default `./runs`, res
 
 | What | Location |
 |------|----------|
-| Orchestration log for a run (DEBUG level, rotates at 5 MB, keeps `run.log.1` to `run.log.3`) | `runs/<timestamp>/run.log` |
+| Orchestration log for a run (DEBUG level, rotates at `logging.max_size_mb` (default 10 MB), keeps `logging.backup_count` copies (default 5): `run.log.1` to `run.log.5`; the oldest copy is deleted once the limit is exceeded) | `runs/<timestamp>/run.log` |
 | Raw JFrog CLI output per repo | `runs/<timestamp>/logs/<repo>.log` |
 | Combined JFrog CLI output (`single_command` mode only) | `runs/<timestamp>/logs/transfer.log` |
 | Per-run result | `runs/<timestamp>/summary.json` |
@@ -394,7 +394,7 @@ jfrog-transfer-automation run-once --config config.yaml --verbose
 | # | Artifact | Location / command |
 |---|----------|--------------------|
 | 1 | **Full run directory** (zip) | `zip -r failed-run.zip runs/<timestamp>/` (Windows: `Compress-Archive -Path runs\<timestamp> -DestinationPath failed-run.zip`) |
-| 2 | **Orchestration log** | `runs/<timestamp>/run.log` (plus `run.log.1` to `run.log.3` if present) |
+| 2 | **Orchestration log** | `runs/<timestamp>/run.log` (plus the rotated `run.log.1`, `run.log.2`, ... if present) |
 | 3 | **Raw transfer logs** (especially failed repos) | `runs/<timestamp>/logs/<repo>.log` (both modes); in `single_command` mode also `runs/<timestamp>/logs/transfer.log` (the always-complete combined stream) |
 | 4 | **Run summary and state** | `runs/<timestamp>/summary.json` and `runs/current_run.json` |
 | 5 | **Config file** (redact tokens) | Your `config.yaml` with any `access_token` values replaced by `***` |

@@ -35,17 +35,36 @@ func (l Level) String() string {
 	}
 }
 
+// Rotation defaults; change them with SetRotation (config: logging.max_size_mb, logging.backup_count).
 const (
-	maxBytes    = 5 * 1024 * 1024
-	backupCount = 3
+	defaultMaxBytes    = 10 * 1024 * 1024
+	defaultBackupCount = 5
 )
 
 var (
+	maxBytes    int64 = defaultMaxBytes
+	backupCount       = defaultBackupCount
+
 	mu           sync.Mutex
 	file         *rotatingFile
 	consoleLevel           = Warning // before Setup, only warnings and errors reach the console
 	console      io.Writer = os.Stderr
 )
+
+// SetRotation sets when run.log rotates and how many rotated copies
+// (run.log.1 .. run.log.N) are kept. maxSize <= 0 and backups < 0 select the
+// defaults. Call it before Setup; it also applies to an already open log.
+func SetRotation(maxSize int64, backups int) {
+	mu.Lock()
+	defer mu.Unlock()
+	if maxSize <= 0 {
+		maxSize = defaultMaxBytes
+	}
+	if backups < 0 {
+		backups = defaultBackupCount
+	}
+	maxBytes, backupCount = maxSize, backups
+}
 
 // Setup (re)configures logging into dir/run.log, replacing any previous
 // configuration.
@@ -112,7 +131,7 @@ func Warnf(format string, args ...any)  { logf(Warning, format, args...) }
 func Errorf(format string, args ...any) { logf(Error, format, args...) }
 
 // ---------------------------------------------------------------------------
-// size-based rotation: run.log, run.log.1 .. run.log.3 (see
+// size-based rotation: run.log, run.log.1 .. run.log.N (default 10 MB, 5 backups; see
 // docs/TROUBLESHOOTING.md)
 // ---------------------------------------------------------------------------
 
@@ -148,6 +167,11 @@ func (r *rotatingFile) write(s string) {
 
 func (r *rotatingFile) rotate() {
 	r.f.Close()
+	if backupCount == 0 { // keep no history: start the file over
+		os.Remove(r.path)
+		r.reopen()
+		return
+	}
 	for i := backupCount - 1; i >= 1; i-- {
 		src := fmt.Sprintf("%s.%d", r.path, i)
 		dst := fmt.Sprintf("%s.%d", r.path, i+1)
@@ -158,6 +182,10 @@ func (r *rotatingFile) rotate() {
 	}
 	os.Remove(r.path + ".1")
 	os.Rename(r.path, r.path+".1")
+	r.reopen()
+}
+
+func (r *rotatingFile) reopen() {
 	f, err := os.OpenFile(r.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	if err != nil {
 		r.f = nil

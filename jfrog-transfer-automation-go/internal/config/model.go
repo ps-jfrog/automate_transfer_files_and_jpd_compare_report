@@ -87,6 +87,12 @@ type NotifyConfig struct {
 	Webhook WebhookConfig `yaml:"webhook"`
 }
 
+// LoggingConfig controls the size-based rotation of run.log.
+type LoggingConfig struct {
+	MaxSizeMB   int `yaml:"max_size_mb"`  // rotate run.log when it would exceed this many MB (>= 1)
+	BackupCount int `yaml:"backup_count"` // rotated copies to keep: run.log.1 .. run.log.N (0 = keep none)
+}
+
 // AppConfig is the whole configuration.
 type AppConfig struct {
 	Schedule ScheduleConfig `yaml:"schedule"`
@@ -94,6 +100,7 @@ type AppConfig struct {
 	Transfer TransferConfig `yaml:"transfer"`
 	Report   ReportConfig   `yaml:"report"`
 	Notify   NotifyConfig   `yaml:"notify"`
+	Logging  LoggingConfig  `yaml:"logging"`
 
 	// Warnings collects non-fatal config problems (e.g. unknown keys).
 	Warnings []string `yaml:"-"`
@@ -124,6 +131,7 @@ func Defaults() *AppConfig {
 			RepoType:  StringList{"local"},
 			OutputDir: "./runs",
 		},
+		Logging: LoggingConfig{MaxSizeMB: 10, BackupCount: 5},
 		Notify: NotifyConfig{
 			Method: "none",
 			Email: EmailConfig{

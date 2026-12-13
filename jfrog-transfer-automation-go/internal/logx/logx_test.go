@@ -15,13 +15,25 @@ func reset(t *testing.T) *bytes.Buffer {
 	Close()
 	var buf bytes.Buffer
 	SetConsole(&buf)
+	SetRotation(0, -1) // defaults
 	consoleLevel = Warning
 	t.Cleanup(func() {
 		Close()
 		SetConsole(os.Stderr)
+		SetRotation(0, -1)
 		consoleLevel = Warning
 	})
 	return &buf
+}
+
+// logDir returns a temp dir whose open run.log is closed before the dir is
+// removed (Windows cannot delete open files). Cleanups run last-in-first-out,
+// so Close is registered after TempDir.
+func logDir(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	t.Cleanup(Close)
+	return dir
 }
 
 func readFile(t *testing.T, path string) string {
@@ -94,7 +106,7 @@ func TestFileAlwaysGetsDebugConsoleIsFiltered(t *testing.T) {
 
 func TestVerboseShowsDebugOnConsole(t *testing.T) {
 	con := reset(t)
-	if err := Setup(t.TempDir(), true); err != nil {
+	if err := Setup(logDir(t), true); err != nil {
 		t.Fatal(err)
 	}
 	Debugf("dbg-msg")
@@ -128,39 +140,102 @@ func TestSetupAppendsToExistingLog(t *testing.T) {
 	}
 }
 
-func TestRotationKeepsThreeBackups(t *testing.T) {
+func TestDefaultRotationSettings(t *testing.T) {
 	reset(t)
-	dir := t.TempDir()
+	if maxBytes != 10*1024*1024 || backupCount != 5 {
+		t.Errorf("defaults = %d bytes, %d backups; want 10 MB, 5", maxBytes, backupCount)
+	}
+	SetRotation(20*1024*1024, 7)
+	if maxBytes != 20*1024*1024 || backupCount != 7 {
+		t.Errorf("SetRotation not applied: %d, %d", maxBytes, backupCount)
+	}
+	SetRotation(0, -1) // invalid values select the defaults
+	if maxBytes != 10*1024*1024 || backupCount != 5 {
+		t.Errorf("invalid values should select the defaults, got %d, %d", maxBytes, backupCount)
+	}
+}
+
+// writeBatches logs n numbered batches of 20 lines of ~200 bytes each (~4 KB per batch).
+func writeBatches(n int) {
+	pad := strings.Repeat("x", 180)
+	for b := 0; b < n; b++ {
+		for i := 0; i < 20; i++ {
+			Debugf("batch-%d %s", b, pad)
+		}
+	}
+}
+
+func TestRotationHonoursConfiguredSizeAndBackupCount(t *testing.T) {
+	reset(t)
+	dir := logDir(t)
+	const limit = 8 * 1024
+	SetRotation(limit, 2)
 	if err := Setup(dir, false); err != nil {
 		t.Fatal(err)
 	}
-	log := filepath.Join(dir, "run.log")
-	chunk := strings.Repeat("x", 256*1024) // 256 KB per line
-	// Write ~26 MB in numbered batches: enough for five rotations at 5 MB.
-	for batch := 0; batch < 6; batch++ {
-		for i := 0; i < 17; i++ {
-			Debugf("batch-%d %s", batch, chunk)
-		}
-	}
+	writeBatches(10) // ~40 KB: several rotations at an 8 KB limit
 	Close()
 
-	for _, suffix := range []string{"", ".1", ".2", ".3"} {
+	log := filepath.Join(dir, "run.log")
+	for _, suffix := range []string{"", ".1", ".2"} {
 		st, err := os.Stat(log + suffix)
 		if err != nil {
 			t.Fatalf("run.log%s should exist: %v", suffix, err)
 		}
-		if st.Size() > maxBytes {
-			t.Errorf("run.log%s is %d bytes, larger than the %d limit", suffix, st.Size(), maxBytes)
+		if st.Size() > limit {
+			t.Errorf("run.log%s is %d bytes, larger than the %d limit", suffix, st.Size(), limit)
 		}
 	}
-	if _, err := os.Stat(log + ".4"); err == nil {
-		t.Error("run.log.4 must not exist: only 3 backups are kept")
+	if _, err := os.Stat(log + ".3"); err == nil {
+		t.Error("run.log.3 must not exist when backup_count is 2")
 	}
 	// Newest data is in run.log, older data in the higher-numbered backups.
-	if !strings.Contains(readFile(t, log), "batch-5") {
+	if !strings.Contains(readFile(t, log), "batch-9") {
 		t.Error("run.log should contain the newest batch")
 	}
-	if strings.Contains(readFile(t, log+".3"), "batch-5") {
-		t.Error("run.log.3 should hold older data than run.log")
+	if strings.Contains(readFile(t, log+".2"), "batch-9") {
+		t.Error("run.log.2 should hold older data than run.log")
+	}
+}
+
+func TestRotationWithZeroBackupsKeepsNoHistory(t *testing.T) {
+	reset(t)
+	dir := logDir(t)
+	SetRotation(4*1024, 0)
+	if err := Setup(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	writeBatches(5)
+	Close()
+
+	log := filepath.Join(dir, "run.log")
+	if _, err := os.Stat(log + ".1"); err == nil {
+		t.Error("run.log.1 must not exist when backup_count is 0")
+	}
+	st, err := os.Stat(log)
+	if err != nil || st.Size() > 4*1024 {
+		t.Errorf("run.log should exist and stay within the limit: %v size=%v", err, st)
+	}
+	if !strings.Contains(readFile(t, log), "batch-4") {
+		t.Error("run.log should contain the newest batch")
+	}
+}
+
+func TestDefaultLimitRotatesAtTenMB(t *testing.T) {
+	reset(t)
+	dir := logDir(t)
+	if err := Setup(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	chunk := strings.Repeat("x", 256*1024)
+	for i := 0; i < 42; i++ { // ~10.5 MB: crosses the default 10 MB limit once
+		Debugf("%s", chunk)
+	}
+	Close()
+	if _, err := os.Stat(filepath.Join(dir, "run.log.1")); err != nil {
+		t.Errorf("run.log.1 should exist after crossing 10 MB: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "run.log.2")); err == nil {
+		t.Error("run.log.2 should not exist yet")
 	}
 }

@@ -156,4 +156,44 @@ func TestSampleConfigParses(t *testing.T) {
 	if len(cfg.Warnings) != 0 {
 		t.Fatalf("sample should produce no warnings: %v", cfg.Warnings)
 	}
+	if cfg.Logging != Defaults().Logging {
+		t.Fatalf("config.sample.yaml logging %+v must equal the built-in defaults %+v", cfg.Logging, Defaults().Logging)
+	}
+}
+
+func TestLoggingDefaultsAndOverrides(t *testing.T) {
+	dir := t.TempDir()
+	cfg, err := Load(filepath.Join(dir, "missing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Logging.MaxSizeMB != 10 || cfg.Logging.BackupCount != 5 {
+		t.Fatalf("defaults: %+v", cfg.Logging)
+	}
+	p := write(t, dir, "c.yaml", "logging:\n  max_size_mb: 20\n  backup_count: 0\n")
+	cfg, err = Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Logging.MaxSizeMB != 20 || cfg.Logging.BackupCount != 0 {
+		t.Fatalf("overrides (0 backups is valid): %+v", cfg.Logging)
+	}
+	if len(cfg.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", cfg.Warnings)
+	}
+}
+
+func TestLoggingInvalidValuesFallBackWithWarning(t *testing.T) {
+	dir := t.TempDir()
+	p := write(t, dir, "c.yaml", "logging:\n  max_size_mb: 0\n  backup_count: -2\n  bogus: 1\n")
+	cfg, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Logging.MaxSizeMB != 10 || cfg.Logging.BackupCount != 5 {
+		t.Fatalf("fallback: %+v", cfg.Logging)
+	}
+	if len(cfg.Warnings) != 3 { // two corrections + one unknown key
+		t.Fatalf("warnings: %v", cfg.Warnings)
+	}
 }

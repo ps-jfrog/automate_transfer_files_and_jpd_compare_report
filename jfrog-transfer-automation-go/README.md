@@ -103,7 +103,7 @@ Everything is written under `report.output_dir` (relative paths are relative to 
   background.log            output of --background runs
   cli_homes/<repo>/         isolated JFrog CLI homes (per_repo mode)
   <YYYYMMDD_HHMMSS>/        one directory per run (UTC)
-    run.log                 tool log (rotates at 5 MB: run.log.1 ... run.log.3)
+    run.log                 tool log (rotates at `logging.max_size_mb`, default 10 MB; keeps `logging.backup_count` copies, default 5: run.log.1 ... run.log.5)
     summary.json            run summary
     logs/transfer.log       raw jf output (single_command mode)
     logs/<repo>.log         per-repository jf output
@@ -152,7 +152,7 @@ Pick one. In every case the account that runs the tool must have the `jf` server
 - **`--background`**: `jfrog-transfer-automation scheduler --config config.yaml --background` detaches the
   process on Linux, macOS and Windows. It is not restarted after a reboot; use a service for that.
 
-The tool rotates its own logs, so no logrotate configuration is needed.
+The tool rotates its own logs (`logging.max_size_mb`, `logging.backup_count` in `config.yaml`), so no logrotate configuration is needed.
 
 ## Building
 
