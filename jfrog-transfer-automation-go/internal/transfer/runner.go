@@ -225,7 +225,7 @@ func (r *Runner) RunPrechecks(repos []string, cliHome string) (bool, string, err
 		logx.Errorf("Pre-flight check FAILED (exit code %d). "+
 			"The source and target Artifactory servers could not establish "+
 			"a connection for file transfer. Common causes:\n"+
-			"  - The data-transfer plugin is not installed on the source instance\n"+
+			"  - An older JFrog CLI/Artifactory that still needs the data-transfer plugin on the source\n"+
 			"  - Network connectivity between source and target is blocked\n"+
 			"  - The access token lacks the required permissions\n"+
 			"  - The server IDs are misconfigured\n"+
@@ -332,8 +332,8 @@ func copyFile(src, dst string) error {
 // copyTrustedCerts copies the certificates the default JFrog CLI home trusts
 // (<home>/security/certs, e.g. a private CA or a self-signed lab certificate)
 // into an isolated CLI home, so `jf` there can reach the same servers. Existing
-// files are never overwritten. Deviation from the Python tool, which left
-// isolated homes without these certificates. Failures are logged, not fatal.
+// files are never overwritten. Without this, isolated homes would not trust a private CA
+// or self-signed certificate that the default home trusts. Failures are logged, not fatal.
 func copyTrustedCerts(cliHome string) {
 	base := os.Getenv("JFROG_CLI_HOME_DIR")
 	if base == "" {
@@ -748,9 +748,7 @@ func (s *singleProc) killAndJoin() {
 
 // touch resets a log's mtime to "now". Logs are opened in append mode, so after
 // a restart the file keeps the previous (stale) mtime and the stuck detector
-// would immediately declare the brand-new process stuck. Deliberate, tiny
-// deviation from the Python tool, which relied on its long poll interval to
-// mask this.
+// would immediately declare the brand-new process stuck.
 func touch(path string) {
 	now := time.Now()
 	_ = os.Chtimes(path, now, now)
@@ -850,7 +848,7 @@ func (r *Runner) runPerRepo(repos []string, runDir string, endTime float64, dryR
 		capText = strconv.Itoa(*mt)
 	}
 	logx.Infof("Running %d repos in %d batches (batch_size=%d, threads=%d/repo, max_total=%s, adaptive=%s)",
-		len(repos), len(batches), batchSize, effective, capText, pyBool(r.cfg.Transfer.AdaptiveThreads))
+		len(repos), len(batches), batchSize, effective, capText, boolText(r.cfg.Transfer.AdaptiveThreads))
 
 	stopped := false
 	poll := time.Duration(r.cfg.Transfer.PollIntervalSeconds) * time.Second
@@ -1016,7 +1014,7 @@ func (r *Runner) runPerRepo(repos []string, runDir string, endTime float64, dryR
 	return &Result{Status: status, StartedAt: startedAt, EndedAt: endedAt, Repos: repos, RunDir: runDir, Message: msg}, nil
 }
 
-func pyBool(b bool) string {
+func boolText(b bool) string {
 	if b {
 		return "True"
 	}

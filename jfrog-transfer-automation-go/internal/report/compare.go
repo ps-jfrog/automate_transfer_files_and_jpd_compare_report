@@ -1,5 +1,5 @@
-// Package report builds the source/target comparison reports. It is a port of
-// the Python report/generator.py and report/compare_adapter.py.
+// Package report builds the source/target comparison reports. It writes the comparison text, the summary JSON and the optional detailed
+// per-repo table.
 package report
 
 import (
@@ -38,9 +38,8 @@ func parseFloat(s string) (float64, bool) {
 }
 
 // ConvertUsedSpaceToBytes converts strings such as "1.5 GB" to bytes. The
-// unit check order (MB, GB, TB, bytes, KB, plain number) is the Python one.
-// Unparsable input yields 0 (Python raised ValueError for a malformed value
-// that carried a unit suffix; the Go port is lenient there).
+// unit check order (MB, GB, TB, bytes, KB, plain number) is MB, GB, TB, bytes,
+// KB, then a plain number. Unparsable input yields 0.
 func ConvertUsedSpaceToBytes(s string) int64 {
 	if s == "" || s == "N/A" {
 		return 0
@@ -130,7 +129,7 @@ func ExtractRepoDetails(repoKeys []string, source, target map[string]any) ([]Rep
 }
 
 // toInt64 converts a decoded JSON number (json.Number, float64, int...) or
-// numeric string to int64, truncating fractions like Python int().
+// numeric string to int64, truncating fractions.
 func toInt64(v any) (int64, bool) {
 	switch n := v.(type) {
 	case json.Number:
@@ -156,8 +155,8 @@ func toInt64(v any) (int64, bool) {
 	return 0, false
 }
 
-// pyStr mimics Python str() for scalar JSON values.
-func pyStr(v any) string {
+// scalarString renders a scalar JSON value as text.
+func scalarString(v any) string {
 	switch x := v.(type) {
 	case string:
 		return x
@@ -185,7 +184,7 @@ func GetSpaceBytes(repo map[string]any, sourceHasBytes bool) int64 {
 		return n
 	}
 	if v, ok := repo["usedSpace"]; ok {
-		return ConvertUsedSpaceToBytes(pyStr(v))
+		return ConvertUsedSpaceToBytes(scalarString(v))
 	}
 	return 0
 }
@@ -264,7 +263,7 @@ func asInt(v any) int64 {
 
 func strOr(m map[string]any, key, def string) string {
 	if v, ok := m[key]; ok {
-		return pyStr(v)
+		return scalarString(v)
 	}
 	return def
 }

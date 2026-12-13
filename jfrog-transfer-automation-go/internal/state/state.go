@@ -1,7 +1,6 @@
 // Package state reads and writes the small JSON files that coordinate runs
 // (current_run.json, last_run_time.json, next_scheduled_run.json,
-// summary.json). Key names and 2-space indentation match the Python tool so an
-// output_dir can be shared between both implementations.
+// summary.json). Key names and 2-space indentation are stable so external tools can read them.
 package state
 
 import (
@@ -11,7 +10,7 @@ import (
 	"time"
 )
 
-// Now returns the current epoch seconds as a float, like Python's time.time().
+// Now returns the current epoch seconds as a float, as fractional seconds since the Unix epoch.
 func Now() float64 { return float64(time.Now().UnixNano()) / 1e9 }
 
 // CurrentRun is current_run.json.
@@ -82,7 +81,7 @@ func WriteNextScheduledRun(runBase string, start time.Time, end *time.Time) erro
 	return os.WriteFile(filepath.Join(runBase, "next_scheduled_run.json"), b, 0o644)
 }
 
-// isoformat renders like Python's datetime.isoformat() (offset as +HH:MM).
+// isoformat renders as ISO-8601 with microseconds and a +HH:MM offset.
 func isoformat(t time.Time) string { return t.Format("2006-01-02T15:04:05.999999-07:00") }
 
 // Summary is the per-run summary.json.

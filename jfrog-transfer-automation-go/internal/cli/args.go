@@ -36,7 +36,7 @@ func (e *usageError) Error() string { return e.msg }
 
 // ParseArgs parses args (without the program name). Global flags
 // (--config/--verbose/--dry-run/--background) are accepted before OR after the
-// subcommand, as with the Python argparse parent-parser setup.
+// subcommand.
 func ParseArgs(args []string) (*Options, error) {
 	o := &Options{Interval: 10, DaysAgo: 2}
 	i := 0

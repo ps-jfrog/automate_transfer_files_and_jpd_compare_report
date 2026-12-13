@@ -14,7 +14,7 @@ type Window struct {
 	End   *time.Time
 }
 
-// ParseHHMM parses "HH:MM" like the Python parse_hhmm.
+// ParseHHMM parses "HH:MM".
 func ParseHHMM(v string) (hour, minute int, err error) {
 	parts := strings.Split(v, ":")
 	if len(parts) != 2 {

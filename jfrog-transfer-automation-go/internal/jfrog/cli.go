@@ -46,7 +46,7 @@ type RunOptions struct {
 }
 
 // MergeEnv returns the process environment plus overrides. A nil/empty
-// override map yields nil, meaning "inherit" (Python's _make_env contract).
+// override map yields nil, meaning "inherit" (inherit the process environment).
 func MergeEnv(overrides map[string]string) []string {
 	if len(overrides) == 0 {
 		return nil
@@ -157,7 +157,7 @@ func (c *CLI) Start(args []string, o StartOptions) (*Proc, error) {
 }
 
 // Poll returns (exitCode, true) once the process has exited, else (0, false).
-// A process terminated by a signal reports -1 (like Python's negative codes).
+// A process terminated by a signal reports -1 (like a negative exit code).
 func (p *Proc) Poll() (int, bool) {
 	select {
 	case <-p.done:

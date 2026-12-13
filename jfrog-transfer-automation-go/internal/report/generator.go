@@ -15,7 +15,7 @@ import (
 	"github.com/ps-jfrog/automate_transfer_files_and_jpd_compare_report/jfrog-transfer-automation-go/internal/util"
 )
 
-// Options mirrors the optional arguments of Python generate_report.
+// Options holds the optional arguments of Generate.
 type Options struct {
 	DetailedComparison     bool
 	ReposFileForComparison string
@@ -138,10 +138,10 @@ func Generate(source, target *jfrog.ArtifactoryClient, outputDir string, repoTyp
 
 	sourceStoragePath := filepath.Join(outputDir, "source-storageinfo"+tsSuffix+".json")
 	targetStoragePath := filepath.Join(outputDir, "target-storageinfo"+tsSuffix+".json")
-	if err := os.WriteFile(sourceStoragePath, []byte(pyDumps(sourceTree)), 0o644); err != nil {
+	if err := os.WriteFile(sourceStoragePath, []byte(dumpJSON(sourceTree)), 0o644); err != nil {
 		return Result{}, err
 	}
-	if err := os.WriteFile(targetStoragePath, []byte(pyDumps(targetTree)), 0o644); err != nil {
+	if err := os.WriteFile(targetStoragePath, []byte(dumpJSON(targetTree)), 0o644); err != nil {
 		return Result{}, err
 	}
 	if err := os.WriteFile(filepath.Join(outputDir, "all-local-repo-source"+tsSuffix+".txt"),
@@ -168,7 +168,7 @@ func Generate(source, target *jfrog.ArtifactoryClient, outputDir string, repoTyp
 	summary.set("source_storage", summaryOf(sourceTree))
 	summary.set("target_storage", summaryOf(targetTree))
 	summaryPath := filepath.Join(outputDir, "comparison-summary.json")
-	if err := os.WriteFile(summaryPath, []byte(pyDumps(summary)), 0o644); err != nil {
+	if err := os.WriteFile(summaryPath, []byte(dumpJSON(summary)), 0o644); err != nil {
 		return Result{}, err
 	}
 
@@ -205,7 +205,7 @@ func Generate(source, target *jfrog.ArtifactoryClient, outputDir string, repoTyp
 		d.set("repos_with_space_diff", jint(withDiff))
 		d.set("repos_with_both_diff", jint(withBoth))
 		summary.set("detailed_comparison", d)
-		if err := os.WriteFile(summaryPath, []byte(pyDumps(summary)), 0o644); err != nil {
+		if err := os.WriteFile(summaryPath, []byte(dumpJSON(summary)), 0o644); err != nil {
 			return res, err
 		}
 		return res, nil

@@ -12,8 +12,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Load reads path (a missing file yields all defaults plus a warning, exactly
-// like the Python loader) and applies the path-resolution rules.
+// Load reads path (a missing file yields all defaults plus a warning) and applies the path-resolution rules.
 func Load(path string) (*AppConfig, error) {
 	configPath, err := resolve(expandUser(path))
 	if err != nil {
@@ -49,8 +48,7 @@ func Load(path string) (*AppConfig, error) {
 	// transfer.include_repos_file is resolved against the config directory
 	// ONLY when it was set explicitly AND is either "./something" or a bare
 	// filename. A relative path with directory components (lists/repos.txt)
-	// is deliberately left alone so it resolves against the CWD. This matches
-	// the Python loader exactly.
+	// is deliberately left alone so it resolves against the CWD.
 	if transferRaw, ok := raw["transfer"].(map[string]any); ok {
 		if v, present := transferRaw["include_repos_file"]; present && cfg.Transfer.IncludeReposFile != "" {
 			_ = v
@@ -119,7 +117,7 @@ func expandUser(p string) string {
 }
 
 // resolve makes p absolute and follows symlinks on the longest existing
-// prefix (Python's Path.resolve(strict=False)).
+// prefix (like filepath.EvalSymlinks, but tolerant of paths that do not exist yet).
 func resolve(p string) (string, error) {
 	abs, err := filepath.Abs(p)
 	if err != nil {
@@ -143,9 +141,8 @@ func resolve(p string) (string, error) {
 // ExpandUser is exported for other packages that accept ~ paths.
 func ExpandUser(p string) string { return expandUser(p) }
 
-// unknownKeyWarnings reports keys the loader does not recognise. Python was
-// strict (TypeError) for schedule/jfrog/transfer and silent for report/notify;
-// we warn consistently and never fail.
+// unknownKeyWarnings reports keys the loader does not recognise. Unknown keys
+// only produce a warning and never fail the load.
 func unknownKeyWarnings(raw map[string]any) []string {
 	var out []string
 	top := yamlKeys(reflect.TypeOf(AppConfig{}))

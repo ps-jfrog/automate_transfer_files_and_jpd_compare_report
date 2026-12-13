@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func TestCurrentRunRoundTripAndPythonCompatibleShape(t *testing.T) {
+func TestCurrentRunRoundTripAndShape(t *testing.T) {
 	dir := t.TempDir()
 	if c, err := ReadCurrentRun(dir); c != nil || err != nil {
 		t.Fatal("missing file should read as nil")
@@ -35,14 +35,14 @@ func TestCurrentRunRoundTripAndPythonCompatibleShape(t *testing.T) {
 	}
 }
 
-func TestReadsFilesWrittenByPython(t *testing.T) {
+func TestReadsHandWrittenStateFiles(t *testing.T) {
 	dir := t.TempDir()
-	py := `{
+	raw := `{
   "status": "completed",
   "ended_at": 1767225700.123,
   "run_dir": "/runs/20260101_000000"
 }`
-	os.WriteFile(filepath.Join(dir, "current_run.json"), []byte(py), 0o644)
+	os.WriteFile(filepath.Join(dir, "current_run.json"), []byte(raw), 0o644)
 	ts, ok := LastSuccessfulRunTime(dir)
 	if !ok || ts.Unix() != 1767225700 {
 		t.Fatalf("%v %v", ts, ok)

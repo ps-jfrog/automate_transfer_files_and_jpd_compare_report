@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -52,18 +53,25 @@ func NewArtifactoryClient(baseURL, accessToken string, verifySSL bool, timeoutSe
 	if timeoutSeconds < 0 {
 		timeout = 0
 	}
+	// The timeout bounds connecting and waiting for the response headers, not the
+	// whole body transfer, so a large storageinfo payload can stream slowly.
+	if timeout > 0 {
+		tr.DialContext = (&net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}).DialContext
+		tr.TLSHandshakeTimeout = timeout
+		tr.ResponseHeaderTimeout = timeout
+	}
 	return &ArtifactoryClient{
 		baseURL:     baseURL,
 		token:       accessToken,
 		verifySSL:   verifySSL,
 		timeout:     timeout,
 		storageWait: storageCalculationWaitSeconds,
-		httpClient:  &http.Client{Transport: tr, Timeout: timeout},
+		httpClient:  &http.Client{Transport: tr},
 	}
 }
 
 // extraRootCAs appends the bundle named by REQUESTS_CA_BUNDLE / SSL_CERT_FILE
-// (the variables Python requests honours) to the system pool. Unreadable or
+// (common CA-bundle environment variables) to the system pool. Unreadable or
 // unparsable bundles are ignored.
 func extraRootCAs() *x509.CertPool {
 	for _, name := range []string{"REQUESTS_CA_BUNDLE", "SSL_CERT_FILE"} {

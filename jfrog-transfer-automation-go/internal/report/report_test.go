@@ -15,7 +15,7 @@ import (
 
 const td = "testdata"
 
-func TestConvertUsedSpaceToBytesDifferential(t *testing.T) {
+func TestConvertUsedSpaceToBytesCases(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(td, "convert_cases.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -31,9 +31,9 @@ func TestConvertUsedSpaceToBytesDifferential(t *testing.T) {
 			if want.(float64) > 1<<53 {
 				continue // float64 in this JSON decode cannot hold it exactly
 			}
-		} // "RAISES" in Python -> 0 in Go (documented leniency)
+		} // malformed input yields 0
 		if got := ConvertUsedSpaceToBytes(in); got != w {
-			t.Errorf("Convert(%q) = %d, want %d (python: %v)", in, got, w, want)
+			t.Errorf("Convert(%q) = %d, want %d", in, got, w)
 		}
 	}
 	if got := ConvertUsedSpaceToBytes("999999999 GB"); got != 1073741822926258176 {
@@ -104,7 +104,7 @@ func fakeArtifactory(t *testing.T, variant, side string) *jfrog.ArtifactoryClien
 }
 
 // fakeJF writes a jf stand-in that logs each AQL query (-d value) to logPath
-// and answers like the Python fake in the fixture generator.
+// and answers with canned data.
 func fakeJF(t *testing.T, logPath string) *jfrog.CLI {
 	t.Helper()
 	script := `#!/bin/sh
@@ -130,7 +130,7 @@ fi
 	return jfrog.NewCLI(p)
 }
 
-func TestGenerateDifferentialAgainstPython(t *testing.T) {
+func TestGenerateMatchesGoldenFiles(t *testing.T) {
 	now = func() time.Time { return time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC) }
 	defer func() { now = time.Now }()
 	abs := func(n string) string { p, _ := filepath.Abs(filepath.Join(td, n)); return p }
@@ -182,7 +182,7 @@ func TestGenerateDifferentialAgainstPython(t *testing.T) {
 					}
 				}
 				if string(got) != string(want) {
-					t.Errorf("%s differs from Python output.\n--- got ---\n%s\n--- want ---\n%s", e.Name(), got, want)
+					t.Errorf("%s differs from the golden file.\n--- got ---\n%s\n--- want ---\n%s", e.Name(), got, want)
 				}
 			}
 			got, _ := os.ReadDir(out)

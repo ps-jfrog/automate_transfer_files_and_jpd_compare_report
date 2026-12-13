@@ -2,9 +2,8 @@
 
 Lab: `sureshv-docker-0` (SOURCE) and `sureshv-docker-1` (TARGET), built with the
 `gcp-two-artifactory-migration` skill. Both run Artifactory 7.161.20 with a self-signed certificate.
-Everything below was run with the Go binary installed as `jfrog-transfer-automation`
-(`which jfrog-transfer-automation` -> `~/.local/bin/jfrog-transfer-automation`; the Python version was
-uninstalled first, because it installs a command with the same name).
+Everything below was run with the binary installed as `jfrog-transfer-automation`
+(`which jfrog-transfer-automation` -> `~/.local/bin/jfrog-transfer-automation`).
 
 ## 1. Check that the jf CLI servers reach both JPDs
 
@@ -107,7 +106,7 @@ Other behaviour seen on the real servers:
 - **`per_repo` mode:** needs `jfrog_cli_home_strategy: "per_repo_isolated"` (with `default`, `jf` reports
   `Files transfer is already running` for the second repo, as the sample config warns). With a self-signed or
   private-CA server the isolated homes also need the trusted certificates, so the Go tool copies
-  `~/.jfrog/security/certs/*` into every isolated home (the Python version did not). After that, `sv-excl-docker-src`
+  `~/.jfrog/security/certs/*` into every isolated home. After that, `sv-excl-docker-src`
   completed in its own home with its own log. The npm repo in `per_repo` mode was not run to completion: it
   starts from empty transfer state, and walking the 6000 folders took more than the time I allowed.
 - The first full walk of the npm repo took about 13 minutes at 8-16 threads; later runs are deltas and quick.
@@ -168,8 +167,9 @@ schedule:
 jfrog-transfer-automation scheduler --config config.yaml --background
 ```
 
-Run at 22:58 with that window: the log showed `Next scheduled run at ... 23:00:00 -0800 PST (in 79 seconds)`;
+Run at 22:58 with that window: the log showed `Next scheduled run at ... 23:00:00-08:00 (in 79 seconds)`;
 at 23:00:06 the transfer started, completed in 45.7 s, the report was generated, and the scheduler logged the next run for
 the following day at 23:00. `next_scheduled_run.json`, `last_run_time.json` and `current_run.json` are in the output directory.
-Stop the scheduler with `kill <pid>` (the PID is printed by `--background`); `stop` stops only the transfer.
+`stop` stops the running transfer and writes a `stopped` marker that makes the scheduler leave its loop; to stop an idle
+scheduler (waiting for its next window) use `kill <pid>` (the PID is printed by `--background`) or your service manager.
 For a service that survives reboots see `examples/` and the README section "Running as a service".

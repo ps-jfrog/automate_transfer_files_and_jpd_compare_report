@@ -222,6 +222,16 @@ func executeTransfer(cfg *config.AppConfig, verbose, dryRun, background bool, co
 		return 1, nil
 	}
 	defer lock.Release()
+	// Ctrl-C / SIGTERM: release (and remove) the lock before exiting.
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+	defer signal.Stop(sigCh)
+	go func() {
+		if _, ok := <-sigCh; ok {
+			lock.Release()
+			os.Exit(130)
+		}
+	}()
 
 	if command == "run-once" {
 		clearStaleRunningStatus(base)
@@ -241,8 +251,10 @@ func executeTransfer(cfg *config.AppConfig, verbose, dryRun, background bool, co
 	} else {
 		payload.StartedAt = state.Now()
 	}
-	if err := state.WriteCurrentRun(base, payload); err != nil {
-		return 1, err
+	if !dryRun { // a dry run must not leave a "running" marker behind
+		if err := state.WriteCurrentRun(base, payload); err != nil {
+			return 1, err
+		}
 	}
 
 	runner := transfer.NewRunner(cfg, cli)
@@ -344,16 +356,23 @@ func cmdValidate(cfg *config.AppConfig) (int, error) {
 	fmt.Printf("  threads:           %d\n", t.Threads)
 	fmt.Printf("  batch_size:        %d\n", t.BatchSize)
 	fmt.Printf("  max_total_threads: %s\n", capText)
-	fmt.Printf("  adaptive_threads:  %s\n", pyBool(t.AdaptiveThreads))
+	fmt.Printf("  adaptive_threads:  %s\n", boolText(t.AdaptiveThreads))
 	fmt.Printf("  effective per-repo: %d threads\n", eff)
 	fmt.Printf("  max total load:    %d threads\n", eff*t.BatchSize)
+	if t.Mode == "per_repo" && t.JFrogCLIHomeStrategy != "per_repo_isolated" {
+		fmt.Println("\nWARNING: transfer.mode 'per_repo' requires jfrog_cli_home_strategy 'per_repo_isolated'.")
+		fmt.Println("  With the 'default' strategy, concurrent transfers fail with: Files transfer is already running")
+	}
 	fmt.Println("\n✓ Configuration validation successful!")
 	return 0, nil
 }
 
+// logTimeLayout renders window times like 2026-01-27 21:42:00-08:00.
+const logTimeLayout = "2006-01-02 15:04:05-07:00"
+
 func title(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 
-func pyBool(b bool) string {
+func boolText(b bool) string {
 	if b {
 		return "True"
 	}
@@ -529,7 +548,7 @@ func cmdSimulateMissed(cfg *config.AppConfig, configPath string, verbose bool, d
 	}
 	logx.Infof("Found %d missed schedule window(s):", len(missed))
 	for _, w := range missed {
-		logx.Infof("  - %s", w.Start)
+		logx.Infof("  - %s", w.Start.Format(logTimeLayout))
 	}
 	if !cfg.Schedule.CatchUpIfMissed {
 		logx.Infof("catch_up_if_missed is disabled. Skipping missed runs.")
@@ -625,7 +644,7 @@ func schedulerDaily(cfg *config.AppConfig, configPath string, verbose bool) (int
 			if len(missed) > 0 {
 				logx.Infof("Found %d missed schedule window(s):", len(missed))
 				for _, w := range missed {
-					logx.Infof("  - %s", w.Start)
+					logx.Infof("  - %s", w.Start.Format(logTimeLayout))
 				}
 				logx.Infof("Running a single catch-up transfer to cover all missed windows...")
 				if _, err := runAndRestoreLogger(cfg, configPath, verbose, base); err != nil {
@@ -655,7 +674,7 @@ func schedulerDaily(cfg *config.AppConfig, configPath string, verbose bool) (int
 			return 1, err
 		}
 		sleepFor := schedule.SleepSecondsUntil(w.Start)
-		logx.Infof("Next scheduled run at %s (in %d seconds)", w.Start, sleepFor)
+		logx.Infof("Next scheduled run at %s (in %d seconds)", w.Start.Format(logTimeLayout), sleepFor)
 		_ = state.WriteNextScheduledRun(base, w.Start, w.End)
 
 		if interruptibleSleep(float64(sleepFor), base) {
@@ -663,7 +682,7 @@ func schedulerDaily(cfg *config.AppConfig, configPath string, verbose bool) (int
 			logx.Infof("Stop requested during wait — exiting daily scheduler")
 			return 0, nil
 		}
-		logx.Infof("Starting scheduled transfer at %s", w.Start)
+		logx.Infof("Starting scheduled transfer at %s", w.Start.Format(logTimeLayout))
 		rc, err := runAndRestoreLogger(cfg, configPath, verbose, base)
 		if err != nil {
 			return 1, err

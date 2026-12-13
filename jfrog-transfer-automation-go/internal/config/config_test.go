@@ -133,9 +133,9 @@ func TestEnvOverrides(t *testing.T) {
 }
 
 func TestSampleConfigParses(t *testing.T) {
-	sample := filepath.Join("..", "..", "..", "jfrog-transfer-automation", "config.sample.yaml")
+	sample := filepath.Join("..", "..", "config.sample.yaml")
 	if _, err := os.Stat(sample); err != nil {
-		t.Skip("sample config not found")
+		t.Fatalf("sample config not found: %v", err)
 	}
 	cfg, err := Load(sample)
 	if err != nil {

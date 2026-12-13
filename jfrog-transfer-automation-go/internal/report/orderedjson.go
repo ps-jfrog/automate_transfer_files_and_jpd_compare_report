@@ -9,9 +9,8 @@ import (
 	"unicode/utf16"
 )
 
-// jnode is an order-preserving JSON tree so the files we write match Python's
-// json.dumps(..., indent=2) (which keeps dict insertion order, escapes
-// non-ASCII as \uXXXX and does not HTML-escape).
+// jnode is an order-preserving JSON tree so the files we write keep key insertion order, use two-space indent,
+// escape non-ASCII as \uXXXX and do not HTML-escape.
 type jnode struct {
 	kind  byte // 'o' object, 'a' array, 's' string, 'n' number/literal text
 	text  string
@@ -116,8 +115,8 @@ func parseValue(dec *json.Decoder) (*jnode, error) {
 	return nil, fmt.Errorf("unexpected token %v", tok)
 }
 
-// pyQuote mirrors json.dumps string encoding with ensure_ascii=True.
-func pyQuote(s string) string {
+// quoteJSON encodes a string as JSON with non-ASCII characters escaped.
+func quoteJSON(s string) string {
 	var b strings.Builder
 	b.WriteByte('"')
 	for _, r := range s {
@@ -151,8 +150,8 @@ func pyQuote(s string) string {
 	return b.String()
 }
 
-// pyDumps renders the tree like json.dumps(obj, indent=2).
-func pyDumps(n *jnode) string {
+// dumpJSON renders the tree with a two-space indent.
+func dumpJSON(n *jnode) string {
 	var b strings.Builder
 	writeNode(&b, n, 0)
 	return b.String()
@@ -163,7 +162,7 @@ func writeNode(b *strings.Builder, n *jnode, level int) {
 	end := strings.Repeat("  ", level)
 	switch n.kind {
 	case 's':
-		b.WriteString(pyQuote(n.text))
+		b.WriteString(quoteJSON(n.text))
 	case 'n':
 		b.WriteString(n.text)
 	case 'a':
@@ -190,7 +189,7 @@ func writeNode(b *strings.Builder, n *jnode, level int) {
 			if i > 0 {
 				b.WriteString(",\n")
 			}
-			b.WriteString(pad + pyQuote(k) + ": ")
+			b.WriteString(pad + quoteJSON(k) + ": ")
 			writeNode(b, n.vals[i], level+1)
 		}
 		b.WriteString("\n" + end + "}")

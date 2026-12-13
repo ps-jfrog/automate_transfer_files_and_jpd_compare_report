@@ -1,5 +1,5 @@
 // Package config loads and models config.yaml. Field names, defaults and
-// semantics mirror the Python implementation (config/model.py + loader.py).
+// semantics are documented in config.sample.yaml.
 package config
 
 import (
@@ -99,7 +99,7 @@ type AppConfig struct {
 	Warnings []string `yaml:"-"`
 }
 
-// Defaults returns an AppConfig populated with the same defaults as Python.
+// Defaults returns an AppConfig populated with the documented defaults.
 func Defaults() *AppConfig {
 	return &AppConfig{
 		Schedule: ScheduleConfig{Timezone: "America/Los_Angeles"},
@@ -161,9 +161,8 @@ func (s *StringList) UnmarshalYAML(n *yaml.Node) error {
 }
 
 // Timestamp is a transfer-files date filter normalised to
-// YYYY-MM-DDTHH:mm:ss.sssZ. PyYAML turns unquoted ISO timestamps into
-// datetime/date objects and the Python tool converts them back; this type
-// accepts a YAML timestamp, a bare date, or an already formatted string.
+// YYYY-MM-DDTHH:mm:ss.sssZ. YAML parsers turn unquoted ISO timestamps into
+// datetime/date values; this type accepts a YAML timestamp, a bare date, or an already formatted string.
 type Timestamp string
 
 var yamlTimestampLayouts = []string{

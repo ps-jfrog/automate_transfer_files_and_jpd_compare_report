@@ -3,7 +3,7 @@
   Registers a Windows Scheduled Task that starts the jfrog-transfer-automation scheduler at boot.
 
 .DESCRIPTION
-  No Python is involved: the task runs jfrog-transfer-automation.exe directly.
+  The task runs jfrog-transfer-automation.exe directly; no other runtime is needed.
   Run from an elevated PowerShell. The task runs as the given user (default: you) because
   `jf` server configuration (jf config add ...) is per-user; SYSTEM would not see it.
 

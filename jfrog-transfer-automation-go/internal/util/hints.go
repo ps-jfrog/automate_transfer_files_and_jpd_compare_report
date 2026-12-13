@@ -1,7 +1,7 @@
 // Package util holds small shared strings.
 package util
 
-const troubleshootingBase = "See TROUBLESHOOTING.md > 'Collecting Logs for JFrog Professional Services'"
+const troubleshootingBase = "See docs/TROUBLESHOOTING.md > 'Collecting Logs for JFrog Professional Services'"
 
 // HintScenarioA is appended to partial-transfer errors.
 const HintScenarioA = troubleshootingBase + " > " +

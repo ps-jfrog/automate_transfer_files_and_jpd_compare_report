@@ -1,4 +1,4 @@
-// Package logx is a tiny logger that mirrors the Python tool's logging setup:
+// Package logx is a tiny logger:
 // a DEBUG-level rotating run.log plus a console handler (INFO, or DEBUG with
 // --verbose), using the format "YYYY-MM-DD HH:MM:SS LEVEL message".
 package logx
@@ -43,12 +43,12 @@ const (
 var (
 	mu           sync.Mutex
 	file         *rotatingFile
-	consoleLevel           = Warning // before Setup, behave like Python's lastResort handler
+	consoleLevel           = Warning // before Setup, only warnings and errors reach the console
 	console      io.Writer = os.Stderr
 )
 
 // Setup (re)configures logging into dir/run.log, replacing any previous
-// configuration (like Python's logger.handlers.clear()).
+// configuration.
 func Setup(dir string, verbose bool) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -112,8 +112,8 @@ func Warnf(format string, args ...any)  { logf(Warning, format, args...) }
 func Errorf(format string, args ...any) { logf(Error, format, args...) }
 
 // ---------------------------------------------------------------------------
-// size-based rotation: run.log, run.log.1 .. run.log.3 (same naming as
-// Python's RotatingFileHandler so the troubleshooting docs stay valid)
+// size-based rotation: run.log, run.log.1 .. run.log.3 (see
+// docs/TROUBLESHOOTING.md)
 // ---------------------------------------------------------------------------
 
 type rotatingFile struct {

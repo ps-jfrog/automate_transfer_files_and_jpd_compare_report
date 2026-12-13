@@ -25,11 +25,9 @@ import (
 
 // SMTP TLS verification.
 //
-// Python's smtplib.starttls() is called without a context and therefore uses
-// ssl._create_stdlib_context(), which does NOT verify the server certificate.
-// The Go port verifies the certificate and host name by default (stricter than
-// Python). Relays with self-signed/mismatched certificates that worked with the
-// Python tool can opt back in with JFROG_TRANSFER_SMTP_INSECURE_SKIP_VERIFY=1.
+// The SMTP connection verifies the server certificate and host name by default.
+// Relays with self-signed or mismatched certificates can opt out by setting
+// JFROG_TRANSFER_SMTP_INSECURE_SKIP_VERIFY=1.
 // Tests inject trust through smtpTLSConfigHook (unexported).
 const insecureEnv = "JFROG_TRANSFER_SMTP_INSECURE_SKIP_VERIFY"
 

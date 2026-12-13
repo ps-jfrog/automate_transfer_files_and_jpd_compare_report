@@ -48,6 +48,8 @@ archives:
     files:
       - src: README.md
       - src: config.sample.yaml
+      - src: docs/*.md
+        dst: docs
       - src: examples/*
         dst: examples
 
