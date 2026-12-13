@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -150,6 +151,9 @@ func TestGenerateMatchesGoldenFiles(t *testing.T) {
 	}
 	for _, sc := range scenarios {
 		t.Run(sc.name, func(t *testing.T) {
+			if sc.aql && runtime.GOOS == "windows" {
+				t.Skip("the fake jf used for AQL queries is a POSIX shell script")
+			}
 			out := t.TempDir()
 			logPath := filepath.Join(out, "..", sc.name+"-aql.log")
 			cli := fakeJF(t, logPath)
