@@ -1,0 +1,51 @@
+name: Go Release
+
+# Pushing a v* tag (e.g. v1.0.0, v1.0.0-rc.1) builds all platforms and publishes a GitHub Release.
+# See jfrog-transfer-automation-go/README.md#releasing
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: jfrog-transfer-automation-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: jfrog-transfer-automation-go/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  release:
+    name: GoReleaser
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # goreleaser needs full history for the changelog
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: jfrog-transfer-automation-go/go.sum
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          args: release --clean
+          workdir: jfrog-transfer-automation-go
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

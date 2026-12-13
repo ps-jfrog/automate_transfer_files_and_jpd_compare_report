@@ -1,56 +1,25 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
+# Go build output
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+/jfrog-transfer-automation-go/jfrog-transfer-automation
+/jfrog-transfer-automation-go/jfrog-transfer-automation.exe
 
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
+# Run output from local testing
+runs/
 
-# IDE
+# IDE / OS
 .vscode/
 .idea/
 *.swp
-*.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
 
 # Logs
 *.log
-
-# PyInstaller
-*.spec
-build/
-dist/
+!jfrog-transfer-automation-go/internal/report/testdata/**/*.log
 
 # Backup files
 *.bak
 *.backup
 
 suggestions/
-
-
-runs/

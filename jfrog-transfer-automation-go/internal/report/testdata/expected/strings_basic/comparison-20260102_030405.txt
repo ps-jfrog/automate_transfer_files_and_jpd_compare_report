@@ -1,0 +1,10 @@
+JFrog Transfer Comparison Report
+
+Source repo count: 9
+Target repo count: 9
+
+Missing in target:
+generic-only-source
+
+Missing in source:
+only-on-target

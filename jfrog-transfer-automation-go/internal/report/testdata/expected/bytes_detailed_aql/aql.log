@@ -1,0 +1,100 @@
+items.find(
+        {
+            "repo": "libs-release-local",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "libs-release-local",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        { "repo": "docker-prod-local",
+             "$or": [
+                {"name": {"$match": "repository.catalog"}},
+                {"path": {"$match": ".jfrog"}},
+                {"path": {"$match": "*_uploads"}}
+            ]
+        }
+    )
+====
+items.find(
+        { "repo": "docker-prod-local",
+             "$or": [
+                {"name": {"$match": "repository.catalog"}},
+                {"path": {"$match": ".jfrog"}},
+                {"path": {"$match": "*_uploads"}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "npm-local",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "npm-local",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "ahead-on-target",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "ahead-on-target",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "zero-local",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====
+items.find(
+        {
+            "repo": "zero-local",
+            "$and": [
+                {"path": {"$match": ".*"}},
+                {"path": {"$ne": "."}}
+            ]
+        }
+    )
+====

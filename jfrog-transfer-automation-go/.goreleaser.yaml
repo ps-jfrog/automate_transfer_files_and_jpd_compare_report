@@ -1,0 +1,71 @@
+# GoReleaser config for jfrog-transfer-automation (same shape as jfps / jfrog-ps-cli).
+#
+# Run from THIS directory (the Go module root), which is inside a larger repo:
+#   goreleaser release --snapshot --clean     # local, untagged build -> dist/
+# Tagged releases are produced by .github/workflows/go-release.yml on a `v*` tag push.
+version: 2
+
+project_name: jfrog-transfer-automation
+
+builds:
+  - id: jfrog-transfer-automation
+    main: ./cmd/jfrog-transfer-automation
+    # binary inside the archive: jfrog-transfer-automation-<os>-<x86_64|arm64>
+    binary: >-
+      {{ .ProjectName }}-
+      {{- .Os }}-
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    no_unique_dist_dir: true
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/ps-jfrog/automate_transfer_files_and_jpd_compare_report/jfrog-transfer-automation-go/internal/version.Version={{ .Tag }}
+      - -X github.com/ps-jfrog/automate_transfer_files_and_jpd_compare_report/jfrog-transfer-automation-go/internal/version.Commit={{ .ShortCommit }}
+      - -X github.com/ps-jfrog/automate_transfer_files_and_jpd_compare_report/jfrog-transfer-automation-go/internal/version.Date={{ .CommitDate }}
+
+archives:
+  - id: default
+    # jfrog-transfer-automation_<version>_<os>_<x86_64|arm64>.tar.gz  (.zip on Windows)
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    wrap_in_directory: false
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - src: README.md
+      - src: config.sample.yaml
+      - src: docs/*.md
+        dst: docs
+      - src: examples/*
+        dst: examples
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  prerelease: auto      # tags like v1.0.0-rc.1 become GitHub pre-releases
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - Merge pull request
+      - Merge branch

@@ -1,0 +1,44 @@
+# systemd unit for the jfrog-transfer-automation scheduler (system-wide service).
+#
+# Install:
+#   sudo useradd --system --create-home --home-dir /var/lib/jfrog-transfer jfrog-transfer
+#   sudo install -d -o jfrog-transfer -g jfrog-transfer /etc/jfrog-transfer-automation
+#   sudo cp config.yaml /etc/jfrog-transfer-automation/config.yaml
+#   # The service user needs its own `jf` server configuration (jf config add ...),
+#   # e.g.:  sudo -u jfrog-transfer jf config add <source-id> ... ; same for <target-id>
+#   sudo cp jfrog-transfer-automation.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now jfrog-transfer-automation
+#   journalctl -u jfrog-transfer-automation -f
+#
+# Relative paths in config.yaml (e.g. output_dir: "./runs") are resolved against the
+# directory holding config.yaml, so give the service user write access there, or set
+# output_dir to an absolute path such as /var/lib/jfrog-transfer/runs.
+#
+# User-service variant (no root): copy this file to ~/.config/systemd/user/,
+# delete the User=/Group= lines, change WantedBy to default.target, set ExecStart to
+# the binary under ~/.local/bin and --config to a file under your home, then:
+#   systemctl --user daemon-reload && systemctl --user enable --now jfrog-transfer-automation
+#   loginctl enable-linger "$USER"     # keep it running after you log out
+
+[Unit]
+Description=JFrog transfer automation scheduler
+Documentation=https://github.com/ps-jfrog/automate_transfer_files_and_jpd_compare_report
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jfrog-transfer
+Group=jfrog-transfer
+# Do NOT pass --background: systemd supervises the process in the foreground.
+ExecStart=/usr/local/bin/jfrog-transfer-automation scheduler --config /etc/jfrog-transfer-automation/config.yaml
+Restart=on-failure
+RestartSec=30
+# Time allowed for the scheduler to stop after SIGTERM before systemd kills it.
+TimeoutStopSec=60
+# `jf` must be on PATH for the service user.
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=multi-user.target

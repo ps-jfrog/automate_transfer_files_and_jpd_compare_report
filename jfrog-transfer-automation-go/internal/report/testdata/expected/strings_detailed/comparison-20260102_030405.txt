@@ -1,0 +1,21 @@
+Repo Key                                                         Source repoType Source packageType Source filesCount Target filesCount Used Space (Source)  Used Space (Target)  SpaceInBytes Difference   Remaining Transfer %
+============================================================================================================================================================================================================================
+big-tb-local                                                     LOCAL                     Generic         99999           1               1319413953331        219902325555         1099511627776             83.33               
+libs-release-local                                               LOCAL                     Maven           1200            800             1610612736           1073741824           536870912                 33.33               
+tiny-local                                                       LOCAL                     Generic         7               2               10                   1                    9                         90.00               
+docker-prod-local                                                LOCAL                     Docker          500             500             314572800            314572800            0                         0.00                
+generic-only-source                                              LOCAL                     Generic         10              0               0                    0                    0                         0.00                
+npm-local                                                        LOCAL                     Npm             40              40              2560                 2560                 0                         0.00                
+plain-number                                                     LOCAL                     Generic         5               5               12345                12345                0                         0.00                
+a-very-long-repository-key-that-exceeds-sixty-four-characters-in-total-length-x LOCAL                     Generic         1               1               1048576              1048576              0                         0.00                
+only-on-target                                                   N/A                       N/A             0               1               0                    1048576              -1048576                  0.00                
+ahead-on-target                                                  LOCAL                     PyPI            3               9               104857600            262144000            -157286400                -150.00             
+
+Repos with space difference > 0 (3 repos):
+big-tb-local;libs-release-local;tiny-local
+
+Repos with both space and file count differences > 0 (3 repos):
+big-tb-local;libs-release-local;tiny-local
+
+Repos with space difference < 0 (2 repos):
+ahead-on-target;only-on-target

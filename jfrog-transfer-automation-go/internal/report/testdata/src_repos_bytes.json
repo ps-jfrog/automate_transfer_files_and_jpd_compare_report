@@ -1,0 +1,22 @@
+[
+ {
+  "key": "libs-release-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "docker-prod-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "npm-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "ahead-on-target",
+  "type": "LOCAL"
+ },
+ {
+  "key": "zero-local",
+  "type": "LOCAL"
+ }
+]

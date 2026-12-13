@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes are recorded here.
+Format: [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Single static binary for Linux, macOS and Windows (amd64, arm64); the only runtime requirement is the JFrog CLI (`jf`).
+- Commands: `validate`, `run-once`, `status`, `stop`, `resume`, `monitor`, `report`, `scheduler`, `simulate-missed`,
+  `update-threads`, `clear-lock`, `version`.
+- Transfer modes `single_command` and `per_repo` (batches, isolated CLI homes, stuck detection and restart, 401 retry,
+  adaptive threads); per-repository logs in both modes.
+- Daily-window and continuous scheduler with missed-window catch-up and DST-safe time math.
+- Comparison report (basic and detailed, optional AQL exclusions); email and webhook notifications.
+- Isolated CLI homes inherit the trusted certificates (`~/.jfrog/security/certs`) of the default CLI home.
+- Release tooling: `.goreleaser.yaml` and a `v*` tag workflow that publishes a GitHub Release with six archives and
+  `checksums.txt`; systemd and Windows Task Scheduler examples; `config.sample.yaml` shipped in every archive.

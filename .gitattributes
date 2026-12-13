@@ -1,0 +1,2 @@
+# Golden test fixtures are compared byte-for-byte with generated output (LF); never convert them to CRLF.
+jfrog-transfer-automation-go/internal/report/testdata/** text eol=lf

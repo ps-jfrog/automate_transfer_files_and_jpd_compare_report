@@ -1,0 +1,38 @@
+[
+ {
+  "key": "libs-release-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "docker-prod-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "npm-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "tiny-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "big-tb-local",
+  "type": "LOCAL"
+ },
+ {
+  "key": "plain-number",
+  "type": "LOCAL"
+ },
+ {
+  "key": "ahead-on-target",
+  "type": "LOCAL"
+ },
+ {
+  "key": "only-on-target",
+  "type": "LOCAL"
+ },
+ {
+  "key": "a-very-long-repository-key-that-exceeds-sixty-four-characters-in-total-length-x",
+  "type": "LOCAL"
+ }
+]
