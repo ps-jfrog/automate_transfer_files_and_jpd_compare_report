@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer
   adaptive threads); per-repository logs in both modes.
 - Daily-window and continuous scheduler with missed-window catch-up and DST-safe time math.
 - Comparison report (basic and detailed, optional AQL exclusions); email and webhook notifications.
+- `transfer.max_restarts` (default 3, minimum 0; 0 disables automatic restarts and 401 retries) controls how often a stuck or 401-failed transfer is restarted.
 - Isolated CLI homes inherit the trusted certificates (`~/.jfrog/security/certs`) of the default CLI home.
 - Release tooling: `.goreleaser.yaml` and a `v*` tag workflow that publishes a GitHub Release with six archives and
   `checksums.txt`; systemd and Windows Task Scheduler examples; `config.sample.yaml` shipped in every archive.

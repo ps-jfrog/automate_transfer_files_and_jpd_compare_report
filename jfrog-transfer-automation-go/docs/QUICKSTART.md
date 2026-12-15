@@ -133,6 +133,7 @@ transfer:
   max_total_threads: 100                 # global safety cap
   adaptive_threads: true                 # redistribute freed threads
   stuck_timeout_seconds: 600             # restart if no log activity for 10 minutes
+  max_restarts: 3                        # automatic restarts of a stuck transfer; 0 disables
   poll_interval_seconds: 60
   jfrog_cli_home_strategy: "per_repo_isolated"
   cli_log_level: "INFO"
@@ -283,7 +284,7 @@ jf rt transfer-files <source-server-id> <target-server-id> --include-repos "<any
 your `jf` configuration (`jf c export` / `jf c import`), validates it with `--prechecks`, then copies the
 validated `jfrog-cli.conf*` files (and any trusted certificates under `security/certs`) into every other
 repo's home, so all repos use identical, known-good credentials. If a repo's transfer fails with a `401`
-authentication error, the config is re-synced and that repo is retried (up to 3 attempts). The homes live in
+authentication error, the config is re-synced and that repo is retried (up to `transfer.max_restarts` attempts, default 3). The homes live in
 `<output_dir>/cli_homes/<repo>/` and persist between runs, which is what preserves transfer state for delta
 sync. You can reset them with `rm -rf runs/cli_homes/` (this also discards their transfer state).
 
@@ -616,7 +617,7 @@ A report is generated only if `report.enabled: true`. `resume` never updates `la
 
 **Why `partial` still updates `last_run_time`:** `transfer-files` is a delta sync, so the next run picks up
 what was missed, and a fresh timestamp keeps the scheduler from retrying the same window forever. Check the
-run log to see which repos failed. A stuck transfer is restarted up to 3 times before it is counted as failed.
+run log to see which repos failed. A stuck transfer is restarted up to `transfer.max_restarts` times (default 3; `0` disables) before it is counted as failed.
 
 **Why `stopped` skips the report:** the cut was deliberate, so a partial-progress report is not useful. Use
 `resume` to continue.

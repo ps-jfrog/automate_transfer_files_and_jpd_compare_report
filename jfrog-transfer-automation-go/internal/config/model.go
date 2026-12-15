@@ -45,6 +45,7 @@ type TransferConfig struct {
 	MaxTotalThreads      *int      `yaml:"max_total_threads"`
 	AdaptiveThreads      bool      `yaml:"adaptive_threads"`
 	StuckTimeoutSeconds  int       `yaml:"stuck_timeout_seconds"`
+	MaxRestarts          int       `yaml:"max_restarts"` // automatic restarts of a stuck/401-failed transfer; 0 disables
 	PollIntervalSeconds  int       `yaml:"poll_interval_seconds"`
 	JFrogCLIHomeStrategy string    `yaml:"jfrog_cli_home_strategy"`
 	CLILogLevel          string    `yaml:"cli_log_level"`
@@ -122,6 +123,7 @@ func Defaults() *AppConfig {
 			Filestore:            true,
 			BatchSize:            4,
 			StuckTimeoutSeconds:  600,
+			MaxRestarts:          3,
 			PollIntervalSeconds:  60,
 			JFrogCLIHomeStrategy: "default",
 			CLILogLevel:          "INFO",
