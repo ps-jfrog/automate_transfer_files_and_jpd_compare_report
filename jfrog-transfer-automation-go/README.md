@@ -52,6 +52,7 @@ jfrog-transfer-automation run-once  --config config.yaml
 | [docs/CREATED_VS_DOWNLOADED_AFTER.md](docs/CREATED_VS_DOWNLOADED_AFTER.md) | The `created_after` / `downloaded_after` filters |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common problems and what to collect for JFrog Professional Services |
 | [docs/LAB_TESTING.md](docs/LAB_TESTING.md) | A worked end-to-end migration test against two lab Artifactory instances |
+| [docs/CI_RUNNERS.md](docs/CI_RUNNERS.md) | Running the CI and release workflows on your own (self-hosted) runners |
 
 ## Commands
 
