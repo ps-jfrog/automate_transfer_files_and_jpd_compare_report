@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer
 
 ### Changed
 - The built-in default for `transfer.filestore` is now `false`, matching `config.sample.yaml`; `--filestore` is passed only when it is set to `true`.
+- The built-in default for `transfer.skip_prechecks` is now `true`, matching `config.sample.yaml`; set it to `false` to run `--prechecks` before each transfer.
 
 ### Added
 - Single static binary for Linux, macOS and Windows (amd64, arm64); the only runtime requirement is the JFrog CLI (`jf`).

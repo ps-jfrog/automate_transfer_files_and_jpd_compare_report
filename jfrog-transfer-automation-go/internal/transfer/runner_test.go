@@ -19,6 +19,7 @@ func newTestRunner(t *testing.T, mut func(c *config.AppConfig)) (*Runner, *confi
 	}
 	out := t.TempDir()
 	cfg := config.Defaults()
+	cfg.Transfer.SkipPrechecks = false // most tests exercise the pre-flight check; the built-in default skips it
 	cfg.JFrog.JFrogCLIPath = exe
 	cfg.JFrog.SourceServerID = "src"
 	cfg.JFrog.TargetServerID = "dst"

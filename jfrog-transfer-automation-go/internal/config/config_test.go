@@ -156,6 +156,9 @@ func TestSampleConfigParses(t *testing.T) {
 	if len(cfg.Warnings) != 0 {
 		t.Fatalf("sample should produce no warnings: %v", cfg.Warnings)
 	}
+	if cfg.Transfer.SkipPrechecks != Defaults().Transfer.SkipPrechecks {
+		t.Fatalf("config.sample.yaml transfer.skip_prechecks (%t) must equal the built-in default (%t)", cfg.Transfer.SkipPrechecks, Defaults().Transfer.SkipPrechecks)
+	}
 	if cfg.Transfer.Filestore != Defaults().Transfer.Filestore {
 		t.Fatalf("config.sample.yaml transfer.filestore (%t) must equal the built-in default (%t)", cfg.Transfer.Filestore, Defaults().Transfer.Filestore)
 	}

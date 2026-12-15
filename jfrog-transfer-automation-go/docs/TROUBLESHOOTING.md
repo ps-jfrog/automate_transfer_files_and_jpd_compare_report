@@ -104,7 +104,7 @@ Binaries fetched with `curl` normally carry no quarantine attribute.
 
 ### Pre-flight connectivity check failed (`prechecks_failed`)
 
-**Problem**: Unless `transfer.skip_prechecks` is `true`, the tool runs `jf rt transfer-files --prechecks` before the transfer. If it fails, no transfer is attempted, no report is generated, the run exits with code 1 and `current_run.json` shows `"status": "prechecks_failed"`. The log contains `Pre-flight check FAILED (exit code N)` followed by the full `--prechecks` output, and then `Transfer aborted — pre-flight connectivity check failed.`
+**Problem**: When `transfer.skip_prechecks` is `false` (the default is `true`), the tool runs `jf rt transfer-files --prechecks` before the transfer. If it fails, no transfer is attempted, no report is generated, the run exits with code 1 and `current_run.json` shows `"status": "prechecks_failed"`. The log contains `Pre-flight check FAILED (exit code N)` followed by the full `--prechecks` output, and then `Transfer aborted — pre-flight connectivity check failed.`
 
 **Common causes**:
 - An older JFrog CLI/Artifactory that still **needs the data-transfer plugin** on the source (current CLI versions do not; see [INSTALL.md](INSTALL.md#data-transfer-plugin-older-jfrog-cli-versions))

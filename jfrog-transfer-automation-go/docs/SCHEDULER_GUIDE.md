@@ -67,7 +67,7 @@ If another scheduler or transfer already holds the lock, the command prints `Ano
    1. compute the next window start and log `Next scheduled run at <time> (in N seconds)`;
    2. write `next_scheduled_run.json`;
    3. sleep until the window start;
-   4. run the transfer (a pre-flight `--prechecks` connectivity check runs first unless `transfer.skip_prechecks: true`; if it fails, no transfer is attempted and `current_run.json` shows `prechecks_failed`, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md));
+   4. run the transfer (a pre-flight `--prechecks` connectivity check runs first when `transfer.skip_prechecks: false`; if it fails, no transfer is attempted and `current_run.json` shows `prechecks_failed`, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md));
    5. generate the report (when `report.enabled: true`), update state files, and go back to step 3.
 
 ### Example output
