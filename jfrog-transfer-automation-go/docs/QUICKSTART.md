@@ -105,8 +105,8 @@ If a server ID is unknown, `validate` lists the IDs that exist and tells you to 
 ## Configuration
 
 Copy [../config.sample.yaml](../config.sample.yaml) to `config.yaml`. Settings you leave out take the
-defaults in the Go binary, which can differ from the sample's values (for example `transfer.filestore`
-defaults to `true` and `transfer.skip_prechecks` to `false`; the sample sets them to `false` and `true`).
+defaults in the Go binary, which can differ from the sample's values (for example `transfer.skip_prechecks`
+defaults to `false`; the sample sets it to `true`).
 Unknown keys produce a warning on stderr and are ignored.
 
 ### A typical configuration

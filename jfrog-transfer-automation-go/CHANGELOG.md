@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer
 
 ## [Unreleased]
 
+### Changed
+- The built-in default for `transfer.filestore` is now `false`, matching `config.sample.yaml`; `--filestore` is passed only when it is set to `true`.
+
 ### Added
 - Single static binary for Linux, macOS and Windows (amd64, arm64); the only runtime requirement is the JFrog CLI (`jf`).
 - Commands: `validate`, `run-once`, `status`, `stop`, `resume`, `monitor`, `report`, `scheduler`, `simulate-missed`,

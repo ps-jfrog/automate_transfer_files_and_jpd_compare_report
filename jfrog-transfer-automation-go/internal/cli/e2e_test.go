@@ -71,6 +71,7 @@ jfrog:
 transfer:
   include_repos_file: repos.txt
   skip_prechecks: true
+  filestore: true
   poll_interval_seconds: 1
 report:
   output_dir: ./runs

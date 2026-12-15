@@ -120,7 +120,7 @@ func Defaults() *AppConfig {
 			IncludeReposFile:     "repos.txt",
 			Mode:                 "single_command",
 			Threads:              8,
-			Filestore:            true,
+			Filestore:            false,
 			BatchSize:            4,
 			StuckTimeoutSeconds:  600,
 			MaxRestarts:          3,

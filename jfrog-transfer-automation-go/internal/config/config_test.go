@@ -21,7 +21,7 @@ func TestLoadDefaultsWhenMissing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Transfer.Mode != "single_command" || cfg.Transfer.Threads != 8 || !cfg.Transfer.Filestore {
+	if cfg.Transfer.Mode != "single_command" || cfg.Transfer.Threads != 8 || cfg.Transfer.Filestore {
 		t.Fatalf("defaults wrong: %+v", cfg.Transfer)
 	}
 	if len(cfg.Warnings) == 0 {
@@ -155,6 +155,9 @@ func TestSampleConfigParses(t *testing.T) {
 	}
 	if len(cfg.Warnings) != 0 {
 		t.Fatalf("sample should produce no warnings: %v", cfg.Warnings)
+	}
+	if cfg.Transfer.Filestore != Defaults().Transfer.Filestore {
+		t.Fatalf("config.sample.yaml transfer.filestore (%t) must equal the built-in default (%t)", cfg.Transfer.Filestore, Defaults().Transfer.Filestore)
 	}
 	if cfg.Logging != Defaults().Logging {
 		t.Fatalf("config.sample.yaml logging %+v must equal the built-in defaults %+v", cfg.Logging, Defaults().Logging)
