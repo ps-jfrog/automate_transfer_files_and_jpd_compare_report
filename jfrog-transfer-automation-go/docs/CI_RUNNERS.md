@@ -10,9 +10,9 @@ Set them under **Settings → Secrets and variables → Actions → Variables**.
 
 | Variable | Used by | Default when unset |
 |---|---|---|
-| `PREFERRED_RUNNER` | Linux jobs: the `block-frozen-branch-pr` check, the Linux test leg, and the GoReleaser release job | `ubuntu-latest` |
-| `PREFERRED_RUNNER_WINDOWS` | The Windows test leg | `windows-latest` |
-| `PREFERRED_RUNNER_MACOS` | The macOS test leg | `macos-latest` |
+| `PREFERRED_RUNNER` | Every job: the `block-frozen-branch-pr` check, all three test legs (unless overridden below), and the GoReleaser release job | `ubuntu-latest` (`windows-latest` / `macos-latest` for those legs) |
+| `PREFERRED_RUNNER_WINDOWS` | The Windows test leg | `PREFERRED_RUNNER`, else `windows-latest` |
+| `PREFERRED_RUNNER_MACOS` | The macOS test leg | `PREFERRED_RUNNER`, else `macos-latest` |
 
 ## What runs where
 
@@ -20,10 +20,12 @@ Set them under **Settings → Secrets and variables → Actions → Variables**.
   six binaries (Linux, macOS and Windows, each amd64 and arm64) with `CGO_ENABLED=0`. It needs only a Linux runner, so
   the release does not depend on macOS or Windows runners. The Build & Test jobs that gate it use the three OS legs
   described below.
-- **CI (`go-ci.yml`) and the release gate:** the tests run on Linux, macOS and Windows so OS-specific problems (file
-  locking, line endings, binary signing) are caught. If you set only `PREFERRED_RUNNER`, the macOS and Windows legs
-  stay on GitHub-hosted runners. If those are unavailable (for example billing is blocked), set the two other variables
-  to self-hosted runners of those OSes. Pointing them at a Linux runner would make the legs pass without testing that OS.
+- **CI (`go-ci.yml`) and the release gate:** the tests run as three legs (Linux, macOS, Windows) so OS-specific problems
+  (file locking, line endings, binary signing) are caught. Setting only `PREFERRED_RUNNER` moves all three legs onto
+  that runner. **If it is a Linux runner, the macOS and Windows legs then run on Linux and no longer test those OSes**,
+  although the release still builds all six binaries (it cross-compiles). To keep real coverage, set
+  `PREFERRED_RUNNER_MACOS` and `PREFERRED_RUNNER_WINDOWS` to self-hosted runners of those OSes; they override
+  `PREFERRED_RUNNER` for their leg.
 - **`block-python-branch-pr.yml`:** runs on `PREFERRED_RUNNER`. Keep its job name `block-frozen-branch-pr`, because the
   `protect-main` ruleset requires that check.
 

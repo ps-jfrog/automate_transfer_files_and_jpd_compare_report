@@ -24,9 +24,9 @@ jobs:
           - os: ubuntu-latest
             runner: ${{ vars.PREFERRED_RUNNER || 'ubuntu-latest' }}
           - os: windows-latest
-            runner: ${{ vars.PREFERRED_RUNNER_WINDOWS || 'windows-latest' }}
+            runner: ${{ vars.PREFERRED_RUNNER_WINDOWS || vars.PREFERRED_RUNNER || 'windows-latest' }}
           - os: macos-latest
-            runner: ${{ vars.PREFERRED_RUNNER_MACOS || 'macos-latest' }}
+            runner: ${{ vars.PREFERRED_RUNNER_MACOS || vars.PREFERRED_RUNNER || 'macos-latest' }}
     defaults:
       run:
         working-directory: jfrog-transfer-automation-go
