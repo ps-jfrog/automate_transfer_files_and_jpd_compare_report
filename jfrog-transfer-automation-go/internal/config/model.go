@@ -121,7 +121,7 @@ func Defaults() *AppConfig {
 			Mode:                 "single_command",
 			Threads:              8,
 			Filestore:            false,
-			SkipPrechecks:        true,
+			SkipPrechecks:        false,
 			BatchSize:            4,
 			StuckTimeoutSeconds:  600,
 			MaxRestarts:          3,

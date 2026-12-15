@@ -105,7 +105,7 @@ If a server ID is unknown, `validate` lists the IDs that exist and tells you to 
 ## Configuration
 
 Copy [../config.sample.yaml](../config.sample.yaml) to `config.yaml`. Settings you leave out take the
-defaults in the Go binary. `transfer.filestore` (`false`) and `transfer.skip_prechecks` (`true`) have the same
+defaults in the Go binary. `transfer.filestore` and `transfer.skip_prechecks` (both `false`) have the same
 value in the sample and as defaults; other keys, such as `transfer.threads`, are tuned in the sample and can differ.
 Unknown keys produce a warning on stderr and are ignored.
 
@@ -257,7 +257,7 @@ transfer:
 
 ## Pre-flight connectivity check
 
-With `transfer.skip_prechecks: false`, each run starts with `jf rt transfer-files --prechecks`
+Unless `transfer.skip_prechecks: true`, each run starts with `jf rt transfer-files --prechecks`
 (in `per_repo` mode it is run once, against the first repo). If it fails, the transfer is **not attempted**:
 
 - no data is transferred and no comparison report is generated;

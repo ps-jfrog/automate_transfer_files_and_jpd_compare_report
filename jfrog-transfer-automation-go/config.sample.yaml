@@ -93,8 +93,9 @@ transfer:
   include_repos_file: "repos.txt"
 
   # When true, skip `jf rt transfer-files --prechecks` at the start of the run.
+  # Default false: the pre-flight check runs and a failure stops the run early with a clear message.
   # Does not skip --created-after / --downloaded-after on the real transfer.
-  skip_prechecks: true
+  skip_prechecks: false
 
   # Optional inline list of repo keys instead of a file. If set (non-null), include_repos_file is ignored.
   include_repos_inline: null
