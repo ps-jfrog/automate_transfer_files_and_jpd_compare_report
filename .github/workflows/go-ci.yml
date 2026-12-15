@@ -13,13 +13,20 @@ on:
 permissions:
   contents: read
 
+# Runner selection: see jfrog-transfer-automation-go/docs/CI_RUNNERS.md
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            runner: ${{ vars.PREFERRED_RUNNER || 'ubuntu-latest' }}
+          - os: windows-latest
+            runner: ${{ vars.PREFERRED_RUNNER_WINDOWS || vars.PREFERRED_RUNNER || 'windows-latest' }}
+          - os: macos-latest
+            runner: ${{ vars.PREFERRED_RUNNER_MACOS || vars.PREFERRED_RUNNER || 'macos-latest' }}
     defaults:
       run:
         working-directory: jfrog-transfer-automation-go
